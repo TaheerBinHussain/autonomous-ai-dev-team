@@ -144,6 +144,6 @@ jobs:
         with:
           context: .
           push: false
-          tags: digitalSofts-ai-team:${{ github.sha }}
+          tags: digitalsofts-ai-team:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
