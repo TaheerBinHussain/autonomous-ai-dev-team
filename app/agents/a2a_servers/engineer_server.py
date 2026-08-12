@@ -108,8 +108,12 @@ Requirements:
 Tech plan:
 {json.dumps(tech_plan, indent=2)[:1000]}
 
+RULES:
+- If the USER REQUEST mentions website, web app, html, css, UI, or frontend, produce web files (index.html, styles.css, script.js).
+- If the request specifies Python or backend, produce Python files.
+
 Produce the complete implementation as JSON:
-{{"files": [{{"path": "filename", "content": "full code here", "language": "python"}}], "summary": "one-line summary", "dependencies": [], "notes": ""}}
+{{"files": [{{"path": "index.html", "content": "full html code here", "language": "html"}}], "summary": "one-line summary", "dependencies": [], "notes": ""}}
 
 IMPORTANT: Respond ONLY with valid JSON. No markdown fences, no explanation, no preamble. The files array must contain real, working code files that fulfill the USER REQUEST above."""
 
