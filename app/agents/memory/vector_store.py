@@ -10,6 +10,7 @@ Persistence: hooks into persistence.py for GitHub snapshot/restore [v5].
 
 All agents use this regardless of their internal framework.
 """
+
 from __future__ import annotations
 
 from typing import Any
@@ -24,6 +25,7 @@ from app.core.logging import get_logger
 logger = get_logger(__name__)
 
 # ── Chroma client (singleton) ──────────────────────────────────────────────────
+
 
 def _make_chroma_client() -> chromadb.Client:
     """Create the Chroma client.
@@ -47,6 +49,7 @@ chroma_client: chromadb.Client = _make_chroma_client()
 
 
 # ── VectorStore class ─────────────────────────────────────────────────────────
+
 
 class VectorStore:
     """Per-project Chroma collection wrapper.
@@ -123,6 +126,7 @@ class VectorStore:
 
 
 # ── Convenience factory ───────────────────────────────────────────────────────
+
 
 def get_vector_store(project_id: str | None, run_id: str) -> VectorStore:
     """Get a VectorStore scoped to the project (or run if no project_id)."""

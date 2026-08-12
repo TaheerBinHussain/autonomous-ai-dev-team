@@ -4,6 +4,7 @@ app/models/agent_schemas.py — All Pydantic models used across the system.
 Every payload exchanged between agents, the orchestrator, and the API
 is typed here. This is the single source of truth for data shapes.
 """
+
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -12,6 +13,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 # ─── Infrastructure / v5 models ───────────────────────────────────────────────
+
 
 class TraceEvent(BaseModel):
     """A single recorded hop in the agent pipeline.
@@ -49,6 +51,7 @@ class AgentStatus(BaseModel):
 
 
 # ─── Pipeline payload models ───────────────────────────────────────────────────
+
 
 class ProjectRequest(BaseModel):
     """Initial request from the user, received by the CEO agent."""

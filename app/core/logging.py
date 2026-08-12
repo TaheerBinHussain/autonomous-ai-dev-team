@@ -2,6 +2,7 @@
 app/core/logging.py — Structured JSON logging via structlog.
 Every log entry can be tagged with run_id and agent_name for trace correlation.
 """
+
 from __future__ import annotations
 
 import logging
@@ -11,9 +12,7 @@ import structlog
 from structlog.types import EventDict, WrappedLogger
 
 
-def _add_severity(
-    logger: WrappedLogger, method_name: str, event_dict: EventDict
-) -> EventDict:
+def _add_severity(logger: WrappedLogger, method_name: str, event_dict: EventDict) -> EventDict:
     """Map structlog level names to standard severity strings."""
     level = event_dict.get("level", method_name).upper()
     event_dict["severity"] = level

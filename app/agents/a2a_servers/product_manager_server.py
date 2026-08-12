@@ -9,6 +9,7 @@ Responsibilities:
 Memory: reads/writes project context.
 Reflection: one self-critique pass.
 """
+
 from __future__ import annotations
 
 import json
@@ -105,16 +106,12 @@ Respond ONLY with valid JSON (no markdown, no explanation):
                     UserStory(
                         title=str(s.get("title", "")),
                         description=str(s.get("description", "")),
-                        acceptance_criteria=[
-                            _clean_str(c) for c in s.get("acceptance_criteria", []) if c
-                        ],
+                        acceptance_criteria=[_clean_str(c) for c in s.get("acceptance_criteria", []) if c],
                     )
                     for s in req_dict.get("user_stories", [])
                     if isinstance(s, dict)
                 ],
-                out_of_scope=[
-                    _clean_str(o) for o in req_dict.get("out_of_scope", []) if o
-                ],
+                out_of_scope=[_clean_str(o) for o in req_dict.get("out_of_scope", []) if o],
                 raw=response_text,
             )
         else:
@@ -141,6 +138,7 @@ Respond ONLY with valid JSON (no markdown, no explanation):
 @_app.get("/.well-known/agent.json")
 async def agent_card() -> JSONResponse:
     from pathlib import Path
+
     card_path = Path("docs/agent-cards/product_manager.json")
     if card_path.exists():
         return JSONResponse(json.loads(card_path.read_text()))

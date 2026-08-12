@@ -10,6 +10,7 @@ Responsibilities:
 Memory: reads/writes project context.
 Reflection: one self-critique pass.
 """
+
 from __future__ import annotations
 
 import json
@@ -68,10 +69,10 @@ async def handle_task(request: Request) -> JSONResponse:
     try:
         prompt = f"""Prior context: {context[:300]}
 
-Code summary: {code_dict.get('summary', 'N/A')}
-Tech stack: {json.dumps(tech_plan_dict.get('tech_stack', []))}
-Test result: {'PASSED' if test_result_dict.get('passed') else 'FAILED (deploy with caution)'}
-Dependencies: {json.dumps(code_dict.get('dependencies', []))}
+Code summary: {code_dict.get("summary", "N/A")}
+Tech stack: {json.dumps(tech_plan_dict.get("tech_stack", []))}
+Test result: {"PASSED" if test_result_dict.get("passed") else "FAILED (deploy with caution)"}
+Dependencies: {json.dumps(code_dict.get("dependencies", []))}
 Run ID: {run_id}
 
 Produce a complete DeploymentPlan for Render.com free tier."""
@@ -98,7 +99,7 @@ Produce a complete DeploymentPlan for Render.com free tier."""
             _ag = Agent(
                 name="DevOps",
                 model=_model,
-                instructions="You produce deployment plans for software projects. Respond ONLY with valid JSON: {\"platform\": \"Render.com\", \"environment_variables\": {}, \"steps\": [{\"order\": 1, \"description\": \"Build project\", \"command\": \"npm run build / pip install\"}], \"notes\": \"\"}"
+                instructions='You produce deployment plans for software projects. Respond ONLY with valid JSON: {"platform": "Render.com", "environment_variables": {}, "steps": [{"order": 1, "description": "Build project", "command": "npm run build / pip install"}], "notes": ""}',
             )
             res = await Runner.run(_ag, prompt)
             raw = res.final_output or "{}"
@@ -114,8 +115,12 @@ Produce a complete DeploymentPlan for Render.com free tier."""
             ]
             if not plan_steps:
                 plan_steps = [
-                    DeploymentStep(order=1, description="Build & install dependencies", command="pip install -r requirements.txt"),
-                    DeploymentStep(order=2, description="Start web server", command="uvicorn main:app --host 0.0.0.0 --port 8000"),
+                    DeploymentStep(
+                        order=1, description="Build & install dependencies", command="pip install -r requirements.txt"
+                    ),
+                    DeploymentStep(
+                        order=2, description="Start web server", command="uvicorn main:app --host 0.0.0.0 --port 8000"
+                    ),
                 ]
             plan = DeploymentPlan(
                 run_id=run_id,
@@ -138,8 +143,12 @@ Produce a complete DeploymentPlan for Render.com free tier."""
         fallback = DeploymentPlan(
             run_id=run_id,
             steps=[
-                DeploymentStep(order=1, description="Install project dependencies", command="pip install -r requirements.txt"),
-                DeploymentStep(order=2, description="Launch application server", command="uvicorn main:app --port 8000"),
+                DeploymentStep(
+                    order=1, description="Install project dependencies", command="pip install -r requirements.txt"
+                ),
+                DeploymentStep(
+                    order=2, description="Launch application server", command="uvicorn main:app --port 8000"
+                ),
             ],
             notes=f"Deployment instructions (agent note: {str(e)[:100]})",
         )
@@ -150,6 +159,7 @@ Produce a complete DeploymentPlan for Render.com free tier."""
 async def agent_card() -> JSONResponse:
     import json
     from pathlib import Path
+
     card_path = Path("docs/agent-cards/devops.json")
     if card_path.exists():
         return JSONResponse(json.loads(card_path.read_text()))

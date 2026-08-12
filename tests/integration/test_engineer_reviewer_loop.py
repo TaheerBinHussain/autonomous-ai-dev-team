@@ -9,6 +9,7 @@ Verifies the Engineer⇔Reviewer negotiation loop:
 Real local A2A servers are NOT started (integration mocks the A2A client).
 LLM is mocked.
 """
+
 from __future__ import annotations
 
 from unittest.mock import patch
@@ -21,7 +22,15 @@ async def test_engineer_reviewer_one_rejection_then_approval(run_id, all_agents_
     """Engineer gets rejected on round 1, approved on round 2 — shows negotiate-and-revise."""
     round_responses = [
         # Round 1: rejected
-        {"review": {"run_id": run_id, "approved": False, "issues": [{"severity": "major", "description": "Missing error handling"}], "summary": "Needs work", "round_num": 1}},
+        {
+            "review": {
+                "run_id": run_id,
+                "approved": False,
+                "issues": [{"severity": "major", "description": "Missing error handling"}],
+                "summary": "Needs work",
+                "round_num": 1,
+            }
+        },
         # Round 2: approved
         {"review": {"run_id": run_id, "approved": True, "issues": [], "summary": "LGTM", "round_num": 2}},
     ]
@@ -35,13 +44,31 @@ async def test_engineer_reviewer_one_rejection_then_approval(run_id, all_agents_
             call_count += 1
             return resp
         elif target == "engineer":
-            return {"code": {"run_id": run_id, "files": [{"path": "main.py", "content": "# revised", "language": "python"}], "summary": "Revised", "revision": 2, "dependencies": [], "notes": ""}}
+            return {
+                "code": {
+                    "run_id": run_id,
+                    "files": [{"path": "main.py", "content": "# revised", "language": "python"}],
+                    "summary": "Revised",
+                    "revision": 2,
+                    "dependencies": [],
+                    "notes": "",
+                }
+            }
         elif target == "research":
-            return {"research_answer": {"run_id": run_id, "question": "?", "answer": "Use FastAPI", "sources": [], "confidence": "high"}}
+            return {
+                "research_answer": {
+                    "run_id": run_id,
+                    "question": "?",
+                    "answer": "Use FastAPI",
+                    "sources": [],
+                    "confidence": "high",
+                }
+            }
         return {}
 
     with patch("app.agents.orchestrator_graph.send_to_agent", side_effect=mock_send_to_agent):
         from app.agents.orchestrator_graph import node_engineer
+
         state = {
             "run_id": run_id,
             "project_id": None,
@@ -70,23 +97,58 @@ async def test_engineer_reviewer_one_rejection_then_approval(run_id, all_agents_
 @pytest.mark.asyncio
 async def test_engineer_reviewer_cap_at_3_rounds(run_id, all_agents_up):
     """Loop caps at 3 rounds even if reviewer always rejects."""
+
     async def mock_send_always_reject(**kwargs):
         target = kwargs.get("target_agent", "")
         round_num = kwargs.get("round_num", 1)
         if target == "reviewer":
-            return {"review": {"run_id": run_id, "approved": False, "issues": [{"severity": "critical", "description": "Never good"}], "summary": "Still needs work", "round_num": round_num}}
+            return {
+                "review": {
+                    "run_id": run_id,
+                    "approved": False,
+                    "issues": [{"severity": "critical", "description": "Never good"}],
+                    "summary": "Still needs work",
+                    "round_num": round_num,
+                }
+            }
         elif target == "engineer":
-            return {"code": {"run_id": run_id, "files": [{"path": "main.py", "content": "# attempt", "language": "python"}], "summary": "Revised", "revision": round_num, "dependencies": [], "notes": ""}}
+            return {
+                "code": {
+                    "run_id": run_id,
+                    "files": [{"path": "main.py", "content": "# attempt", "language": "python"}],
+                    "summary": "Revised",
+                    "revision": round_num,
+                    "dependencies": [],
+                    "notes": "",
+                }
+            }
         elif target == "research":
-            return {"research_answer": {"run_id": run_id, "question": "?", "answer": "N/A", "sources": [], "confidence": "low"}}
+            return {
+                "research_answer": {
+                    "run_id": run_id,
+                    "question": "?",
+                    "answer": "N/A",
+                    "sources": [],
+                    "confidence": "low",
+                }
+            }
         return {}
 
     with patch("app.agents.orchestrator_graph.send_to_agent", side_effect=mock_send_always_reject):
         from app.agents.orchestrator_graph import node_engineer
+
         state = {
-            "run_id": run_id, "project_id": None, "original_request": "Test",
-            "start_time": 0.0, "requirements": None, "tech_plan": None,
-            "code": None, "review": None, "errors": [], "negotiation_logs": [], "fatal_error": None,
+            "run_id": run_id,
+            "project_id": None,
+            "original_request": "Test",
+            "start_time": 0.0,
+            "requirements": None,
+            "tech_plan": None,
+            "code": None,
+            "review": None,
+            "errors": [],
+            "negotiation_logs": [],
+            "fatal_error": None,
         }
         result = await node_engineer(state)
 

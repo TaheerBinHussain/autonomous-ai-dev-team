@@ -10,6 +10,7 @@ Each agent task is wrapped in a supervisor coroutine that:
 
 Philosophy: Same "cap it, don't loop forever" rule as negotiation loops (Rules 8, 10).
 """
+
 from __future__ import annotations
 
 import asyncio

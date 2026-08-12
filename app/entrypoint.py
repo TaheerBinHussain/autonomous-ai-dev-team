@@ -7,6 +7,7 @@ MCP servers run as separate asyncio tasks (no supervision needed — they're sta
 Called once during FastAPI app startup via lifespan context.
 Fails loud (raises exception) if any agent fails to bind on startup.
 """
+
 from __future__ import annotations
 
 import asyncio

@@ -9,6 +9,7 @@ Responsibilities:
 Memory: reads/writes project context via Agno's built-in storage + Chroma.
 Reflection: one self-critique pass.
 """
+
 from __future__ import annotations
 
 import json
@@ -141,6 +142,7 @@ Produce MarketingCopy as valid JSON:
 @_app.get("/.well-known/agent.json")
 async def agent_card() -> JSONResponse:
     from pathlib import Path
+
     card_path = Path("docs/agent-cards/marketing.json")
     if card_path.exists():
         return JSONResponse(json.loads(card_path.read_text()))

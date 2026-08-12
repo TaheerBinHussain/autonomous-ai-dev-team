@@ -11,6 +11,7 @@ Responsibilities:
 Memory: reads/writes project context — especially useful for caching research results.
 Reflection: one self-critique pass.
 """
+
 from __future__ import annotations
 
 import json
@@ -71,7 +72,7 @@ async def handle_task(request: Request) -> JSONResponse:
 
     try:
         prompt = f"""Cached research context:
-{cached_context[:500] if cached_context else 'None.'}
+{cached_context[:500] if cached_context else "None."}
 
 Question from another agent:
 {question}
@@ -139,6 +140,7 @@ Respond with valid JSON:
 @_app.get("/.well-known/agent.json")
 async def agent_card() -> JSONResponse:
     from pathlib import Path
+
     card_path = Path("docs/agent-cards/research.json")
     if card_path.exists():
         return JSONResponse(json.loads(card_path.read_text()))

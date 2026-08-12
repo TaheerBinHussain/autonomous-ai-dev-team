@@ -8,6 +8,7 @@ Runs as an asyncio task in the main process (127.0.0.1 only).
 Security model: all paths are resolved and checked against WORKSPACE_ROOT.
 Path traversal (e.g. ../../etc/passwd) is rejected with an error, not silently ignored.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -89,9 +90,7 @@ async def list_tools() -> list[Tool]:
             description="Delete a file within the workspace directory.",
             inputSchema={
                 "type": "object",
-                "properties": {
-                    "path": {"type": "string", "description": "Relative path within workspace"}
-                },
+                "properties": {"path": {"type": "string", "description": "Relative path within workspace"}},
                 "required": ["path"],
             },
         ),

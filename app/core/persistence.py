@@ -12,6 +12,7 @@ Design note: snapshot is committed at run *completion*, so a crash
 mid-run loses that run's memory additions. This is a deliberate
 zero-cost tradeoff documented in README.md and docs/architecture.md.
 """
+
 from __future__ import annotations
 
 import base64
@@ -165,9 +166,7 @@ async def restore_snapshots_on_startup(chroma_client: chromadb.Client) -> None:
         logger.error("restore_failed", error=str(e))
 
 
-def _reload_snapshot_into_chroma(
-    chroma_client: chromadb.Client, snapshot: dict[str, Any]
-) -> None:
+def _reload_snapshot_into_chroma(chroma_client: chromadb.Client, snapshot: dict[str, Any]) -> None:
     """Load a single snapshot dict back into a Chroma collection."""
     collection_name = snapshot["collection_name"]
     ids = snapshot.get("ids", [])

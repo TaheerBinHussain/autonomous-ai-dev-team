@@ -4,6 +4,7 @@ app/core/retry.py — Shared tenacity retry decorator.
 Applied to: every LLM call, A2A send, MCP tool call.
 Policy: exponential backoff on 429 / rate limits / 5xx / network errors.
 """
+
 from __future__ import annotations
 
 import functools
@@ -31,9 +32,7 @@ def is_retryable_exception(exc: BaseException) -> bool:
         return True
 
     # Check status_code attribute on exception or exception.response
-    status_code = getattr(exc, "status_code", None) or getattr(
-        getattr(exc, "response", None), "status_code", None
-    )
+    status_code = getattr(exc, "status_code", None) or getattr(getattr(exc, "response", None), "status_code", None)
     if status_code in (429, 500, 502, 503, 504):
         return True
 

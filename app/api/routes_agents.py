@@ -7,6 +7,7 @@ returns ProjectRunResult including the real trace from TraceStore.
 Rate-limited via middleware/rate_limit.py.
 After a successful run, triggers memory snapshot to GitHub (zero-cost persistence).
 """
+
 from __future__ import annotations
 
 import json
@@ -80,9 +81,7 @@ async def run_project(body: ProjectRunRequest) -> JSONResponse:
         # Trigger memory snapshot (non-blocking, non-fatal)
         if body.project_id:
             try:
-                collection_name = "proj_" + "".join(
-                    c if c.isalnum() else "_" for c in body.project_id
-                )[:60]
+                collection_name = "proj_" + "".join(c if c.isalnum() else "_" for c in body.project_id)[:60]
                 await snapshot_run_to_github(
                     chroma_client=chroma_client,
                     run_id=run_id,
@@ -169,13 +168,15 @@ async def push_to_github(body: GitHubPushRequest) -> JSONResponse:
             if put_resp.status_code in (200, 201):
                 pushed_files.append(path)
 
-    return JSONResponse({
-        "success": True,
-        "repo": target_repo,
-        "branch": body.branch,
-        "url": f"https://github.com/{target_repo}/tree/{body.branch}",
-        "pushed_files": pushed_files,
-    })
+    return JSONResponse(
+        {
+            "success": True,
+            "repo": target_repo,
+            "branch": body.branch,
+            "url": f"https://github.com/{target_repo}/tree/{body.branch}",
+            "pushed_files": pushed_files,
+        }
+    )
 
 
 class ZipDownloadRequest(BaseModel):
@@ -209,6 +210,7 @@ class CodeExecutionRequest(BaseModel):
 async def execute_code(body: CodeExecutionRequest) -> JSONResponse:
     with tempfile.TemporaryDirectory(prefix="sandbox_run_") as tmpdir:
         import os
+
         entry_point = None
         python_files = []
 
@@ -227,12 +229,14 @@ async def execute_code(body: CodeExecutionRequest) -> JSONResponse:
                 fh.write(f.get("content", ""))
 
         if not python_files:
-            return JSONResponse({
-                "success": True,
-                "stdout": "Static Web Application (HTML/CSS/JS) — interactive live preview rendered above!",
-                "stderr": "",
-                "exit_code": 0,
-            })
+            return JSONResponse(
+                {
+                    "success": True,
+                    "stdout": "Static Web Application (HTML/CSS/JS) — interactive live preview rendered above!",
+                    "stderr": "",
+                    "exit_code": 0,
+                }
+            )
 
         if entry_point is None and python_files:
             entry_point = python_files[0]
@@ -245,26 +249,32 @@ async def execute_code(body: CodeExecutionRequest) -> JSONResponse:
                 text=True,
                 timeout=12,
             )
-            return JSONResponse({
-                "success": True,
-                "stdout": res.stdout[:4000] or "(Process completed with exit code 0)",
-                "stderr": res.stderr[:4000],
-                "exit_code": res.returncode,
-            })
+            return JSONResponse(
+                {
+                    "success": True,
+                    "stdout": res.stdout[:4000] or "(Process completed with exit code 0)",
+                    "stderr": res.stderr[:4000],
+                    "exit_code": res.returncode,
+                }
+            )
         except subprocess.TimeoutExpired:
-            return JSONResponse({
-                "success": False,
-                "stdout": "",
-                "stderr": "Execution timed out after 12 seconds",
-                "exit_code": -1,
-            })
+            return JSONResponse(
+                {
+                    "success": False,
+                    "stdout": "",
+                    "stderr": "Execution timed out after 12 seconds",
+                    "exit_code": -1,
+                }
+            )
         except Exception as e:
-            return JSONResponse({
-                "success": False,
-                "stdout": "",
-                "stderr": str(e),
-                "exit_code": -1,
-            })
+            return JSONResponse(
+                {
+                    "success": False,
+                    "stdout": "",
+                    "stderr": str(e),
+                    "exit_code": -1,
+                }
+            )
 
 
 class ExportStandaloneRequest(BaseModel):
@@ -325,6 +335,7 @@ async def chat_with_agent(body: AgentChatRequest) -> JSONResponse:
     # First attempt direct A2A send to the agent's port
     try:
         from app.agents.a2a_client import send_to_agent
+
         resp = await send_to_agent(
             source_agent="user",
             source_framework="human",
@@ -339,6 +350,7 @@ async def chat_with_agent(body: AgentChatRequest) -> JSONResponse:
     except Exception:
         # Fallback to direct Groq LLM completion with agent role persona
         from openai import AsyncOpenAI
+
         client = AsyncOpenAI(base_url="https://api.groq.com/openai/v1", api_key=settings.groq_api_key)
         prompt = f"You are the {body.agent_name} agent at DigitalSofts. Answer this question concisely: {body.message}"
         res = await client.chat.completions.create(
@@ -348,11 +360,13 @@ async def chat_with_agent(body: AgentChatRequest) -> JSONResponse:
             max_tokens=800,
         )
         reply_text = res.choices[0].message.content or "No response"
-        return JSONResponse({
-            "success": True,
-            "reply": {"response": reply_text, "summary": reply_text},
-            "agent": body.agent_name,
-        })
+        return JSONResponse(
+            {
+                "success": True,
+                "reply": {"response": reply_text, "summary": reply_text},
+                "agent": body.agent_name,
+            }
+        )
 
 
 class ConvertStackRequest(BaseModel):
@@ -363,6 +377,7 @@ class ConvertStackRequest(BaseModel):
 @router.post("/projects/convert-stack", summary="Convert generated code into an alternative technology stack")
 async def convert_stack(body: ConvertStackRequest) -> JSONResponse:
     from openai import AsyncOpenAI
+
     client = AsyncOpenAI(base_url="https://api.groq.com/openai/v1", api_key=settings.groq_api_key)
 
     files_summary = json.dumps(body.files, indent=2)
@@ -389,15 +404,23 @@ Respond ONLY with valid JSON."""
         )
         raw_text = res.choices[0].message.content or "{}"
         from app.core.utils import parse_json_safely
+
         parsed = parse_json_safely(raw_text)
         if not isinstance(parsed, dict) or not parsed.get("files"):
             parsed = {
                 "summary": f"Converted to {body.target_stack}",
-                "files": [{"path": "index.js" if "node" in body.target_stack else "main.go" if "go" in body.target_stack else "main.py", "content": raw_text, "language": "javascript"}],
+                "files": [
+                    {
+                        "path": "index.js"
+                        if "node" in body.target_stack
+                        else "main.go"
+                        if "go" in body.target_stack
+                        else "main.py",
+                        "content": raw_text,
+                        "language": "javascript",
+                    }
+                ],
             }
         return JSONResponse({"success": True, "code": parsed})
     except Exception as e:
         return JSONResponse({"success": False, "error": f"Stack conversion failed: {e}"}, status_code=500)
-
-
-

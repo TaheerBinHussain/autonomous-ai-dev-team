@@ -10,6 +10,7 @@ Test: CrewAI Engineer → A2A → Agno Research (cross-framework round-trip)
 Real local A2A servers are NOT started (we mock the HTTP layer).
 LLM is mocked. No real network calls.
 """
+
 from __future__ import annotations
 
 from unittest.mock import AsyncMock, patch
@@ -32,16 +33,17 @@ async def test_crewai_engineer_to_agno_research(mock_env_vars, run_id, all_agent
             "question": "What libraries for async HTTP in Python?",
             "answer": "Use httpx for async HTTP in Python. It supports async/await natively.",
             "sources": ["httpx documentation", "Python async guide"],
-            "confidence": "high"
+            "confidence": "high",
         },
         "run_id": run_id,
-        "agent": "research"
+        "agent": "research",
     }
 
     # Mock the HTTP call that A2A client would make
     with patch("app.agents.a2a_client._send_a2a_request", new=AsyncMock(return_value=research_answer)):
         from app.agents.a2a_client import send_to_agent
         from app.agents.tracing import TraceStore
+
         local_store = TraceStore()
 
         with patch("app.agents.a2a_client.trace_store", local_store):
@@ -76,6 +78,7 @@ async def test_crewai_engineer_to_agno_research(mock_env_vars, run_id, all_agent
 async def test_pydantic_ai_qa_to_crewai_engineer(mock_env_vars, run_id, all_agents_up):
     """Pydantic AI QA can receive and respond to requests (cross-framework)."""
     from app.models.agent_schemas import TestResult
+
     # Simulate QA (Pydantic AI) sending structured result via A2A
     test_result_payload = {
         "test_result": TestResult(
@@ -85,12 +88,13 @@ async def test_pydantic_ai_qa_to_crewai_engineer(mock_env_vars, run_id, all_agen
             round_num=1,
         ).model_dump(),
         "run_id": run_id,
-        "agent": "qa"
+        "agent": "qa",
     }
 
     with patch("app.agents.a2a_client._send_a2a_request", new=AsyncMock(return_value=test_result_payload)):
         from app.agents.a2a_client import send_to_agent
         from app.agents.tracing import TraceStore
+
         local_store = TraceStore()
 
         with patch("app.agents.a2a_client.trace_store", local_store):

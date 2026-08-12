@@ -7,6 +7,7 @@ Tests:
 - Cold start recovery: simulate empty Chroma dir + GitHub snapshot → verify context restored
   GitHub MCP API calls are mocked (no real GitHub API calls)
 """
+
 from __future__ import annotations
 
 import json
@@ -25,12 +26,14 @@ async def test_vector_store_write_and_query(tmp_path, mock_env_vars):
 
         import chromadb
         from chromadb.config import Settings as ChromaSettings
+
         client = chromadb.PersistentClient(
             path=str(tmp_path / "chroma"),
             settings=ChromaSettings(anonymized_telemetry=False, allow_reset=True),
         )
 
         from app.agents.memory.vector_store import VectorStore
+
         store = VectorStore.__new__(VectorStore)
         store.collection_name = "proj_test_project"
         store.collection = client.get_or_create_collection(
@@ -71,9 +74,7 @@ async def test_vector_store_run_isolation(tmp_path, mock_env_vars):
         store = VectorStore.__new__(VectorStore)
         safe = "proj_" + "".join(c if c.isalnum() else "_" for c in project_id)[:60]
         store.collection_name = safe
-        store.collection = client.get_or_create_collection(
-            name=safe, metadata={"hnsw:space": "cosine"}
-        )
+        store.collection = client.get_or_create_collection(name=safe, metadata={"hnsw:space": "cosine"})
         return store
 
     store_a = make_store("project-alpha")
@@ -118,9 +119,7 @@ async def test_cold_start_recovery_from_github_snapshot(tmp_path, mock_env_vars)
     encoded = base64.b64encode(snapshot_json.encode()).decode()
 
     # Mock GitHub API to return this snapshot
-    mock_file_listing = [
-        {"name": f"{run_id}.json", "path": f"memory-snapshots/{run_id}.json", "type": "file"}
-    ]
+    mock_file_listing = [{"name": f"{run_id}.json", "path": f"memory-snapshots/{run_id}.json", "type": "file"}]
     mock_file_content = {"content": encoded, "sha": "abc123"}
 
     # Start with empty Chroma dir
@@ -135,8 +134,10 @@ async def test_cold_start_recovery_from_github_snapshot(tmp_path, mock_env_vars)
     assert len(collections) == 0
 
     # Now simulate cold start restore
-    with patch("app.core.persistence._github_get_file", new=AsyncMock(return_value=mock_file_content)), \
-         patch("app.core.persistence.settings") as mock_settings:
+    with (
+        patch("app.core.persistence._github_get_file", new=AsyncMock(return_value=mock_file_content)),
+        patch("app.core.persistence.settings") as mock_settings,
+    ):
         mock_settings.github_api_url = "https://api.github.com"
         mock_settings.github_repo = "test/repo"
         mock_settings.github_pat = "test-pat"
@@ -146,14 +147,15 @@ async def test_cold_start_recovery_from_github_snapshot(tmp_path, mock_env_vars)
 
         # Mock the directory listing call
         with respx.mock:
-            respx.get(
-                "https://api.github.com/repos/test/repo/contents/memory-snapshots"
-            ).respond(200, json=mock_file_listing)
-            respx.get(
-                f"https://api.github.com/repos/test/repo/contents/memory-snapshots/{run_id}.json"
-            ).respond(200, json=mock_file_content)
+            respx.get("https://api.github.com/repos/test/repo/contents/memory-snapshots").respond(
+                200, json=mock_file_listing
+            )
+            respx.get(f"https://api.github.com/repos/test/repo/contents/memory-snapshots/{run_id}.json").respond(
+                200, json=mock_file_content
+            )
 
             from app.core.persistence import _reload_snapshot_into_chroma
+
             _reload_snapshot_into_chroma(fresh_client, snapshot)
 
     # Verify the collection was restored

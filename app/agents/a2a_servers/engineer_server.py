@@ -12,6 +12,7 @@ Memory: reads/writes project context.
 Reflection: one self-critique pass.
 Never eval() or exec() LLM output — code runs only via subprocess in QA.
 """
+
 from __future__ import annotations
 
 import json
@@ -149,6 +150,7 @@ IMPORTANT: Respond ONLY with valid JSON. No markdown fences, no explanation, no 
             revision=revision,
         )
     import re
+
     html_match = re.search(r"```html\s*(.*?)\s*```", response_text, re.DOTALL)
     py_match = re.search(r"```python\s*(.*?)\s*```", response_text, re.DOTALL)
     js_match = re.search(r"```javascript\s*(.*?)\s*```", response_text, re.DOTALL)
@@ -162,11 +164,13 @@ IMPORTANT: Respond ONLY with valid JSON. No markdown fences, no explanation, no 
         files.append(CodeFile(path="script.js", content=js_match.group(1), language="javascript"))
 
     if not files:
-        files = [CodeFile(
-            path="main.py",
-            content="# DigitalSofts App\n\ndef main():\n    print('Application running successfully')\n\nif __name__ == '__main__':\n    main()\n",
-            language="python",
-        )]
+        files = [
+            CodeFile(
+                path="main.py",
+                content="# DigitalSofts App\n\ndef main():\n    print('Application running successfully')\n\nif __name__ == '__main__':\n    main()\n",
+                language="python",
+            )
+        ]
 
     return CodeArtifact(
         run_id=run_id,
@@ -221,6 +225,7 @@ async def handle_task(request: Request) -> JSONResponse:
 async def agent_card() -> JSONResponse:
     import json
     from pathlib import Path
+
     card_path = Path("docs/agent-cards/engineer.json")
     if card_path.exists():
         return JSONResponse(json.loads(card_path.read_text()))

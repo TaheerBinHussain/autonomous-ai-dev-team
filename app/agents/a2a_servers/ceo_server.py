@@ -11,6 +11,7 @@ Responsibilities:
 Memory: reads/writes project context via Chroma vector store.
 Reflection: one self-critique pass on compiled output before returning.
 """
+
 from __future__ import annotations
 
 import json
@@ -130,6 +131,7 @@ async def agent_card() -> JSONResponse:
     """Serve the A2A Agent Card."""
     import json
     from pathlib import Path
+
     card_path = Path("docs/agent-cards/ceo.json")
     if card_path.exists():
         return JSONResponse(json.loads(card_path.read_text()))

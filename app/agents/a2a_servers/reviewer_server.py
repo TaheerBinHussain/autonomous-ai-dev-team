@@ -10,6 +10,7 @@ Responsibilities:
 Memory: reads/writes project context.
 Reflection: one self-critique pass.
 """
+
 from __future__ import annotations
 
 import json
@@ -65,8 +66,7 @@ async def handle_task(request: Request) -> JSONResponse:
 
     # Build file summary for review
     files_summary = "\n".join(
-        f"=== {f.get('path', '?')} ===\n{f.get('content', '')[:800]}"
-        for f in code_dict.get("files", [])[:5]
+        f"=== {f.get('path', '?')} ===\n{f.get('content', '')[:800]}" for f in code_dict.get("files", [])[:5]
     )
 
     try:
@@ -78,7 +78,7 @@ Prior context: {context[:300]}
 Code to review:
 {files_summary[:3000]}
 
-Summary: {code_dict.get('summary', '')}
+Summary: {code_dict.get("summary", "")}
 
 Respond with JSON:
 {{
@@ -154,6 +154,7 @@ Approve ONLY if there are no critical or major issues.""",
 @_app.get("/.well-known/agent.json")
 async def agent_card() -> JSONResponse:
     from pathlib import Path
+
     card_path = Path("docs/agent-cards/reviewer.json")
     if card_path.exists():
         return JSONResponse(json.loads(card_path.read_text()))

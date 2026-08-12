@@ -12,6 +12,7 @@ All direct agent-to-agent calls (Rule 7) pass through here.
 Graph-driven calls in orchestrator_graph.py also use this client,
 but record their hops as "graph" hops separately.
 """
+
 from __future__ import annotations
 
 from datetime import datetime, timezone

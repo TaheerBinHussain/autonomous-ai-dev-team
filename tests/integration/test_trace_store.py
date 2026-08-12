@@ -7,6 +7,7 @@ Verifies:
 - Failed hops are recorded with success=False
 - Thread safety (concurrent writes)
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -134,12 +135,11 @@ async def test_run_isolation(store: TraceStore):
     run_a = str(uuid.uuid4())
     run_b = str(uuid.uuid4())
 
-    await store.record(TraceEvent(run_id=run_a, source_agent="a", target_agent="b",
-                                   framework="test", hop_type="graph"))
-    await store.record(TraceEvent(run_id=run_b, source_agent="x", target_agent="y",
-                                   framework="test", hop_type="direct_a2a"))
-    await store.record(TraceEvent(run_id=run_a, source_agent="c", target_agent="d",
-                                   framework="test", hop_type="graph"))
+    await store.record(TraceEvent(run_id=run_a, source_agent="a", target_agent="b", framework="test", hop_type="graph"))
+    await store.record(
+        TraceEvent(run_id=run_b, source_agent="x", target_agent="y", framework="test", hop_type="direct_a2a")
+    )
+    await store.record(TraceEvent(run_id=run_a, source_agent="c", target_agent="d", framework="test", hop_type="graph"))
 
     trace_a = await store.get_trace(run_a)
     trace_b = await store.get_trace(run_b)
@@ -175,8 +175,9 @@ async def test_concurrent_writes_safe(store: TraceStore):
 async def test_clear_removes_run(store: TraceStore):
     """clear() removes all events for a run_id."""
     run_id = str(uuid.uuid4())
-    await store.record(TraceEvent(run_id=run_id, source_agent="a", target_agent="b",
-                                   framework="test", hop_type="graph"))
+    await store.record(
+        TraceEvent(run_id=run_id, source_agent="a", target_agent="b", framework="test", hop_type="graph")
+    )
     assert len(await store.get_trace(run_id)) == 1
 
     await store.clear(run_id)
@@ -188,14 +189,16 @@ async def test_round_numbers_preserved(store: TraceStore):
     """Negotiation round numbers are correctly stored and retrieved."""
     run_id = str(uuid.uuid4())
     for round_num in [1, 2, 3]:
-        await store.record(TraceEvent(
-            run_id=run_id,
-            source_agent="engineer",
-            target_agent="reviewer",
-            framework="crewai",
-            hop_type="graph",
-            round_num=round_num,
-        ))
+        await store.record(
+            TraceEvent(
+                run_id=run_id,
+                source_agent="engineer",
+                target_agent="reviewer",
+                framework="crewai",
+                hop_type="graph",
+                round_num=round_num,
+            )
+        )
 
     trace = await store.get_trace(run_id)
     round_nums = [e.round_num for e in trace]

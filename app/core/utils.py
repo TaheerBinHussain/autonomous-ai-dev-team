@@ -1,6 +1,7 @@
 """
 app/core/utils.py — Helper utilities for parsing LLM outputs safely.
 """
+
 from __future__ import annotations
 
 import json
@@ -106,7 +107,7 @@ def clean_json_text(text: str) -> str:
         elif ch == "}":
             brace_depth -= 1
             if brace_depth == 0 and start_idx is not None:
-                candidate = text[start_idx:i + 1]
+                candidate = text[start_idx : i + 1]
                 # Try as-is
                 try:
                     json.loads(candidate)

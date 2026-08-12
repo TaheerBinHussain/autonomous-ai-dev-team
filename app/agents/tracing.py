@@ -10,6 +10,7 @@ Used by:
 Thread/async-safe via asyncio.Lock.
 No external service — all in-process.
 """
+
 from __future__ import annotations
 
 import asyncio

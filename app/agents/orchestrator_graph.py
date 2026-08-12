@@ -18,6 +18,7 @@ Pipeline (Rule 6 from spec):
 Every graph-driven node records a "graph" hop in TraceStore [v5].
 Every node checks agent_status before routing to a target agent [v5 Rule 18].
 """
+
 from __future__ import annotations
 
 import time
@@ -49,6 +50,7 @@ logger = get_logger(__name__)
 
 # ── State ─────────────────────────────────────────────────────────────────────
 
+
 class PipelineState(TypedDict, total=False):
     """LangGraph state passed between nodes."""
 
@@ -72,6 +74,7 @@ class PipelineState(TypedDict, total=False):
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
+
 
 async def _record_graph_hop(
     run_id: str,
@@ -131,6 +134,7 @@ _AGENT_META: dict[str, dict[str, Any]] = {
 
 # ── Node implementations ──────────────────────────────────────────────────────
 
+
 async def node_ceo_receive(state: PipelineState) -> PipelineState:
     """CEO node: receives the initial request and logs the start."""
     run_id = state["run_id"]
@@ -170,8 +174,7 @@ async def node_parallel_cto_pm(state: PipelineState) -> PipelineState:
             source_framework="openai_agents",
             target_agent="cto",
             target_port=settings.cto_port,
-            payload={"message": state["original_request"], "run_id": run_id,
-                     "project_id": state.get("project_id")},
+            payload={"message": state["original_request"], "run_id": run_id, "project_id": state.get("project_id")},
             run_id=run_id,
             hop_type="graph",
             payload_summary="Requesting TechPlan",
@@ -190,8 +193,7 @@ async def node_parallel_cto_pm(state: PipelineState) -> PipelineState:
             source_framework="openai_agents",
             target_agent="product_manager",
             target_port=settings.pm_port,
-            payload={"message": state["original_request"], "run_id": run_id,
-                     "project_id": state.get("project_id")},
+            payload={"message": state["original_request"], "run_id": run_id, "project_id": state.get("project_id")},
             run_id=run_id,
             hop_type="graph",
             payload_summary="Requesting Requirements",
@@ -535,9 +537,7 @@ async def node_parallel_marketing_research(state: PipelineState) -> PipelineStat
             payload_summary="Requesting ResearchAnswer",
         )
 
-    mkt_resp, res_resp = await asyncio.gather(
-        call_marketing(), call_research(), return_exceptions=True
-    )
+    mkt_resp, res_resp = await asyncio.gather(call_marketing(), call_research(), return_exceptions=True)
 
     marketing_copy: MarketingCopy | None = None
     research_context: ResearchAnswer | None = None
@@ -575,6 +575,7 @@ async def node_ceo_compile(state: PipelineState) -> PipelineState:
 
 
 # ── Graph assembly ─────────────────────────────────────────────────────────────
+
 
 def build_pipeline_graph() -> Any:
     """Build and compile the LangGraph StateGraph."""

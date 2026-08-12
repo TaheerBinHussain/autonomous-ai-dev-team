@@ -7,6 +7,7 @@ Tests:
 - Restart cap reached → agent marked 'down'
 - CancelledError propagates (intentional shutdown, no restart)
 """
+
 from __future__ import annotations
 
 import asyncio

@@ -3,6 +3,7 @@ app/core/config.py — All configuration via pydantic-settings.
 Every setting reads from environment variables (or .env file).
 NEVER hardcode secrets.
 """
+
 from __future__ import annotations
 
 from typing import Literal
@@ -39,9 +40,7 @@ class Settings(BaseSettings):
     )
 
     # ── Embeddings ────────────────────────────────────────────────────────────
-    embedding_api_key: str = Field(
-        ..., description="Jina AI embedding API key (free, no credit card)"
-    )
+    embedding_api_key: str = Field(..., description="Jina AI embedding API key (free, no credit card)")
     embedding_model: str = Field(
         default="jina-embeddings-v3",
         description="Jina embedding model name",
@@ -52,9 +51,7 @@ class Settings(BaseSettings):
     )
 
     # ── GitHub (memory snapshots + GitHub MCP) ────────────────────────────────
-    github_pat: str = Field(
-        ..., description="GitHub Personal Access Token with repo scope"
-    )
+    github_pat: str = Field(..., description="GitHub Personal Access Token with repo scope")
     github_repo: str = Field(
         default="your-username/digitalSofts-ai-memory",
         description="GitHub repo for memory snapshots (owner/repo format)",
@@ -69,10 +66,7 @@ class Settings(BaseSettings):
     # If NOT set → use GitHub snapshot strategy (default, zero-cost).
     chroma_persist_dir: str | None = Field(
         default=None,
-        description=(
-            "Absolute path for Chroma persistent storage. "
-            "If not set, snapshots are committed to GitHub."
-        ),
+        description=("Absolute path for Chroma persistent storage. If not set, snapshots are committed to GitHub."),
     )
     chroma_local_dir: str = Field(
         default="chroma_data",
@@ -80,12 +74,8 @@ class Settings(BaseSettings):
     )
 
     # ── App settings ──────────────────────────────────────────────────────────
-    environment: Literal["development", "staging", "production"] = Field(
-        default="development"
-    )
-    rate_limit_per_minute: int = Field(
-        default=20, description="Max requests per minute per IP to POST /projects/run"
-    )
+    environment: Literal["development", "staging", "production"] = Field(default="development")
+    rate_limit_per_minute: int = Field(default=20, description="Max requests per minute per IP to POST /projects/run")
 
     # Workspace directory for the filesystem MCP server (scoped, path-traversal safe)
     workspace_dir: str = Field(

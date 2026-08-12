@@ -9,6 +9,7 @@ Model: jina-embeddings-v3 (768-dim vectors).
 
 Design: results are cached per text hash to minimize API calls.
 """
+
 from __future__ import annotations
 
 import hashlib

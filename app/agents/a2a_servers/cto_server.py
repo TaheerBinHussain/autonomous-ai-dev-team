@@ -10,6 +10,7 @@ Responsibilities:
 Memory: reads/writes project context.
 Reflection: one self-critique pass.
 """
+
 from __future__ import annotations
 
 import json
@@ -131,6 +132,7 @@ Respond ONLY with valid JSON matching this exact schema (no markdown, no explana
 @_app.get("/.well-known/agent.json")
 async def agent_card() -> JSONResponse:
     from pathlib import Path
+
     card_path = Path("docs/agent-cards/cto.json")
     if card_path.exists():
         return JSONResponse(json.loads(card_path.read_text()))

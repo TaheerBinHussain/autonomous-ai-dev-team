@@ -8,6 +8,7 @@ Tests:
 - Failure path: down agent causes graceful failure in ProjectRunResult
 - Trace: ProjectRunResult.trace contains hops tagged correctly
 """
+
 from __future__ import annotations
 
 import uuid
@@ -32,14 +33,42 @@ from app.models.agent_schemas import (
 def _make_full_pipeline_responses(run_id: str):
     """Return mocked responses for every agent in the pipeline."""
     return {
-        "cto": {"tech_plan": TechPlan(run_id=run_id, summary="FastAPI stack", tech_stack=["FastAPI"], implementation_steps=["Step 1"]).model_dump()},
-        "product_manager": {"requirements": Requirements(run_id=run_id, overview="Todo API", user_stories=[]).model_dump()},
-        "engineer_initial": {"code": CodeArtifact(run_id=run_id, files=[CodeFile(path="main.py", content="# code", language="python")], summary="Initial impl").model_dump()},
+        "cto": {
+            "tech_plan": TechPlan(
+                run_id=run_id, summary="FastAPI stack", tech_stack=["FastAPI"], implementation_steps=["Step 1"]
+            ).model_dump()
+        },
+        "product_manager": {
+            "requirements": Requirements(run_id=run_id, overview="Todo API", user_stories=[]).model_dump()
+        },
+        "engineer_initial": {
+            "code": CodeArtifact(
+                run_id=run_id,
+                files=[CodeFile(path="main.py", content="# code", language="python")],
+                summary="Initial impl",
+            ).model_dump()
+        },
         "reviewer": {"review": ReviewResult(run_id=run_id, approved=True, summary="LGTM", round_num=1).model_dump()},
-        "qa": {"test_result": TestResult(run_id=run_id, passed=True, summary="All tests pass", passed_count=2, round_num=1).model_dump()},
-        "devops": {"deployment_plan": DeploymentPlan(run_id=run_id, steps=[DeploymentStep(order=1, description="Deploy to Render")]).model_dump()},
-        "marketing": {"marketing_copy": MarketingCopy(run_id=run_id, headline="Build Faster", tagline="AI team", feature_bullets=["Instant code"]).model_dump()},
-        "research": {"research_answer": ResearchAnswer(run_id=run_id, question="?", answer="Use FastAPI", confidence="high").model_dump()},
+        "qa": {
+            "test_result": TestResult(
+                run_id=run_id, passed=True, summary="All tests pass", passed_count=2, round_num=1
+            ).model_dump()
+        },
+        "devops": {
+            "deployment_plan": DeploymentPlan(
+                run_id=run_id, steps=[DeploymentStep(order=1, description="Deploy to Render")]
+            ).model_dump()
+        },
+        "marketing": {
+            "marketing_copy": MarketingCopy(
+                run_id=run_id, headline="Build Faster", tagline="AI team", feature_bullets=["Instant code"]
+            ).model_dump()
+        },
+        "research": {
+            "research_answer": ResearchAnswer(
+                run_id=run_id, question="?", answer="Use FastAPI", confidence="high"
+            ).model_dump()
+        },
     }
 
 
@@ -51,30 +80,41 @@ async def test_full_pipeline_success(mock_env_vars, all_agents_up):
 
     async def mock_send(**kwargs):
         target = kwargs.get("target_agent", "")
-        if target == "cto": return responses["cto"]
-        if target == "product_manager": return responses["product_manager"]
-        if target == "engineer": return responses["engineer_initial"]
-        if target == "reviewer": return responses["reviewer"]
-        if target == "qa": return responses["qa"]
-        if target == "devops": return responses["devops"]
-        if target == "marketing": return responses["marketing"]
-        if target == "research": return responses["research"]
+        if target == "cto":
+            return responses["cto"]
+        if target == "product_manager":
+            return responses["product_manager"]
+        if target == "engineer":
+            return responses["engineer_initial"]
+        if target == "reviewer":
+            return responses["reviewer"]
+        if target == "qa":
+            return responses["qa"]
+        if target == "devops":
+            return responses["devops"]
+        if target == "marketing":
+            return responses["marketing"]
+        if target == "research":
+            return responses["research"]
         return {}
 
     with patch("app.agents.orchestrator_graph.send_to_agent", side_effect=mock_send):
         import time
 
         from app.agents.orchestrator_graph import build_result_from_state, pipeline
+
         start = time.time()
-        final_state = await pipeline.ainvoke({
-            "run_id": run_id,
-            "project_id": "test-project",
-            "original_request": "Build a todo REST API",
-            "start_time": start,
-            "errors": [],
-            "negotiation_logs": [],
-            "fatal_error": None,
-        })
+        final_state = await pipeline.ainvoke(
+            {
+                "run_id": run_id,
+                "project_id": "test-project",
+                "original_request": "Build a todo REST API",
+                "start_time": start,
+                "errors": [],
+                "negotiation_logs": [],
+                "fatal_error": None,
+            }
+        )
         result = await build_result_from_state(final_state, start)
 
     assert result.success is True
@@ -98,6 +138,7 @@ async def test_pipeline_graceful_failure_on_down_agent(mock_env_vars):
     run_id = str(uuid.uuid4())
 
     from app.models.agent_schemas import AgentStatus
+
     mock_statuses = {
         name: AgentStatus(name=name, status="up")
         for name in ["ceo", "cto", "product_manager", "reviewer", "devops", "qa", "marketing", "research"]
@@ -109,28 +150,40 @@ async def test_pipeline_graceful_failure_on_down_agent(mock_env_vars):
 
     async def mock_send(**kwargs):
         target = kwargs.get("target_agent", "")
-        if target == "cto": return responses["cto"]
-        if target == "product_manager": return responses["product_manager"]
-        if target == "marketing": return responses["marketing"]
-        if target == "research": return responses["research"]
+        if target == "cto":
+            return responses["cto"]
+        if target == "product_manager":
+            return responses["product_manager"]
+        if target == "marketing":
+            return responses["marketing"]
+        if target == "research":
+            return responses["research"]
         return {}
 
-    with patch("app.core.supervisor.agent_status", mock_statuses), \
-         patch("app.core.supervisor.is_agent_up", side_effect=lambda name: mock_statuses.get(name, AgentStatus(name=name, status="down")).status == "up"), \
-         patch("app.agents.orchestrator_graph.send_to_agent", side_effect=mock_send):
+    with (
+        patch("app.core.supervisor.agent_status", mock_statuses),
+        patch(
+            "app.core.supervisor.is_agent_up",
+            side_effect=lambda name: mock_statuses.get(name, AgentStatus(name=name, status="down")).status == "up",
+        ),
+        patch("app.agents.orchestrator_graph.send_to_agent", side_effect=mock_send),
+    ):
         import time
 
         from app.agents.orchestrator_graph import build_result_from_state, pipeline
+
         start = time.time()
-        final_state = await pipeline.ainvoke({
-            "run_id": run_id,
-            "project_id": None,
-            "original_request": "Build a todo API",
-            "start_time": start,
-            "errors": [],
-            "negotiation_logs": [],
-            "fatal_error": None,
-        })
+        final_state = await pipeline.ainvoke(
+            {
+                "run_id": run_id,
+                "project_id": None,
+                "original_request": "Build a todo API",
+                "start_time": start,
+                "errors": [],
+                "negotiation_logs": [],
+                "fatal_error": None,
+            }
+        )
         result = await build_result_from_state(final_state, start)
 
     # Should NOT hang or raise exception

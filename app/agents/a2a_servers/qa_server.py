@@ -11,6 +11,7 @@ Responsibilities:
 Memory: reads/writes project context.
 Reflection: one self-critique pass.
 """
+
 from __future__ import annotations
 
 import ast
@@ -174,8 +175,7 @@ async def handle_task(request: Request) -> JSONResponse:
     try:
         # Generate test cases
         files_summary = "\n".join(
-            f"=== {f.get('path', '?')} ===\n{f.get('content', '')[:600]}"
-            for f in code_dict.get("files", [])[:3]
+            f"=== {f.get('path', '?')} ===\n{f.get('content', '')[:600]}" for f in code_dict.get("files", [])[:3]
         )
         req_summary = requirements_dict.get("overview", "No requirements provided.")
 
@@ -212,7 +212,7 @@ Return a TestResult JSON with:
             _ag = Agent(
                 name="QA",
                 model=_model,
-                instructions="You write pytest test cases for Python code. Respond ONLY with valid JSON: {\"summary\": \"...\", \"test_cases\": [{\"name\": \"test_1\", \"code\": \"def test_1(): assert True\", \"expected_outcome\": \"pass\"}]}"
+                instructions='You write pytest test cases for Python code. Respond ONLY with valid JSON: {"summary": "...", "test_cases": [{"name": "test_1", "code": "def test_1(): assert True", "expected_outcome": "pass"}]}',
             )
             res = await Runner.run(_ag, prompt)
             raw = res.final_output or "{}"
@@ -242,7 +242,7 @@ Return a TestResult JSON with:
                     TestCase(
                         name="test_app_structure",
                         code="import pathlib\n\ndef test_app_structure():\n    assert len(list(pathlib.Path('.').glob('*'))) > 0\n",
-                        expected_outcome="pass"
+                        expected_outcome="pass",
                     )
                 ],
                 summary="Default test suite generated",
@@ -268,6 +268,7 @@ Return a TestResult JSON with:
             )
 
             import re
+
             p_match = re.search(r"(\d+)\s+passed", output)
             f_match = re.search(r"(\d+)\s+failed", output)
             e_match = re.search(r"(\d+)\s+error", output)
@@ -325,6 +326,7 @@ Return a TestResult JSON with:
 @_app.get("/.well-known/agent.json")
 async def agent_card() -> JSONResponse:
     from pathlib import Path
+
     card_path = Path("docs/agent-cards/qa.json")
     if card_path.exists():
         return JSONResponse(json.loads(card_path.read_text()))

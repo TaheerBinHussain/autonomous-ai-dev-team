@@ -13,6 +13,7 @@ Note: This is a Python MCP server (no Node.js dependency) built on the
 
 Security: binds 127.0.0.1 only (enforced at the network level via entrypoint).
 """
+
 from __future__ import annotations
 
 import base64
