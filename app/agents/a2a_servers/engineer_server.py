@@ -63,15 +63,27 @@ async def _generate_code(
     original_request: str = "",
     review_feedback: str = "",
     test_failures: str = "",
+    existing_code: dict[str, Any] | None = None,
     action: str = "implement",
     revision: int = 1,
 ) -> CodeArtifact:
     """Use CrewAI to generate or revise code."""
 
+    code_str = json.dumps(existing_code.get("files", []) if isinstance(existing_code, dict) else [], indent=2)[:2000]
+
+    rules = """RULES:
+- If the USER REQUEST mentions website, web app, html, css, UI, or portfolio/frontend, produce web files (index.html, styles.css, script.js).
+- If the request specifies Python or backend, produce Python files."""
+
     if action == "revise":
         task_description = f"""You are a Software Engineer. Revise the code based on reviewer feedback.
 
 USER REQUEST: {original_request}
+
+{rules}
+
+Existing Code Files:
+{code_str}
 
 Reviewer feedback:
 {review_feedback}
@@ -80,7 +92,7 @@ Requirements: {json.dumps(requirements, indent=2)[:1000]}
 Tech plan: {json.dumps(tech_plan, indent=2)[:500]}
 
 Produce the revised implementation as JSON:
-{{"files": [{{"path": "filename", "content": "code here", "language": "python"}}], "summary": "...", "dependencies": [], "notes": ""}}
+{{"files": [{{"path": "index.html", "content": "revised html here", "language": "html"}}], "summary": "...", "dependencies": [], "notes": ""}}
 
 IMPORTANT: Respond ONLY with valid JSON, no markdown, no explanation."""
     elif action == "fix_tests":
@@ -88,13 +100,18 @@ IMPORTANT: Respond ONLY with valid JSON, no markdown, no explanation."""
 
 USER REQUEST: {original_request}
 
+{rules}
+
+Existing Code Files:
+{code_str}
+
 Test failures:
 {test_failures}
 
 Requirements: {json.dumps(requirements, indent=2)[:1000]}
 
 Produce fixed code as JSON:
-{{"files": [{{"path": "filename", "content": "code here", "language": "python"}}], "summary": "...", "dependencies": [], "notes": ""}}
+{{"files": [{{"path": "index.html", "content": "fixed code here", "language": "html"}}], "summary": "...", "dependencies": [], "notes": ""}}
 
 IMPORTANT: Respond ONLY with valid JSON, no markdown, no explanation."""
     else:
@@ -108,9 +125,7 @@ Requirements:
 Tech plan:
 {json.dumps(tech_plan, indent=2)[:1000]}
 
-RULES:
-- If the USER REQUEST mentions website, web app, html, css, UI, or frontend, produce web files (index.html, styles.css, script.js).
-- If the request specifies Python or backend, produce Python files.
+{rules}
 
 Produce the complete implementation as JSON:
 {{"files": [{{"path": "index.html", "content": "full html code here", "language": "html"}}], "summary": "one-line summary", "dependencies": [], "notes": ""}}
@@ -236,6 +251,7 @@ async def handle_task(request: Request) -> JSONResponse:
             original_request=body.get("original_request", ""),
             review_feedback=json.dumps(body.get("review", {}))[:1000] if action == "revise" else "",
             test_failures=json.dumps(body.get("test_result", {}))[:1000] if action == "fix_tests" else "",
+            existing_code=body.get("code"),
             action=action,
             revision=round_num,
         )
