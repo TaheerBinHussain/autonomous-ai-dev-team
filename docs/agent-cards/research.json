@@ -1,0 +1,17 @@
+{
+  "name": "Research",
+  "description": "Technical Researcher. Answers factual/technical questions from any other agent via direct A2A. Supports CTO planning and Engineer implementation. Agno-based with knowledge retrieval.",
+  "version": "1.0.0",
+  "url": "http://127.0.0.1:9009",
+  "framework": "agno",
+  "llm": "llama-3.3-70b-versatile via Groq",
+  "port": 9009,
+  "skills": [
+    {
+      "id": "technical_research",
+      "name": "Technical Research",
+      "description": "Answer technical questions with library recommendations, patterns, and best practices"
+    }
+  ],
+  "capabilities": { "streaming": false, "pushNotifications": false, "stateTransitionHistory": false }
+}

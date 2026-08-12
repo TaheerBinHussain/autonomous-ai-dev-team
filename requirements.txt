@@ -1,0 +1,62 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# DigitalSofts AI Employee Agent Team — Python dependencies
+# Version ranges loosened to allow pip's resolver to find compatible versions.
+# ──────────────────────────────────────────────────────────────────────────────
+
+# ─── Web framework ────────────────────────────────────────────────────────────
+fastapi>=0.115.12
+uvicorn[standard]>=0.32.1
+python-multipart>=0.0.12
+
+# ─── Data validation ──────────────────────────────────────────────────────────
+pydantic>=2.11.3
+pydantic-settings>=2.6.1
+
+# ─── Orchestration framework (top-level) ──────────────────────────────────────
+langgraph>=0.2.59
+langchain-core>=0.3.28
+
+# ─── CEO/CTO/PM framework ─────────────────────────────────────────────────────
+openai-agents[litellm]>=0.0.15
+openai>=1.76.0
+
+# ─── Engineer/Reviewer framework ──────────────────────────────────────────────
+crewai>=0.86.0
+langchain-openai>=0.1.0
+
+# ─── QA/DevOps framework ──────────────────────────────────────────────────────
+pydantic-ai>=0.0.17
+
+# ─── Marketing/Research framework ─────────────────────────────────────────────
+agno>=1.2.6
+
+# ─── A2A inter-agent transport ────────────────────────────────────────────────
+a2a-sdk>=0.2.7
+
+# ─── MCP tool access ─────────────────────────────────────────────────────────
+mcp>=1.8.0,<2.0.0
+
+# ─── LLM abstraction / fallback ───────────────────────────────────────────────
+litellm>=1.56.3
+
+# ─── Retry logic ──────────────────────────────────────────────────────────────
+tenacity>=9.0.0
+
+# ─── Vector store (embedded, zero-cost, file-based) ───────────────────────────
+chromadb>=0.6.3
+
+# ─── Logging ──────────────────────────────────────────────────────────────────
+structlog>=24.4.0
+
+# ─── HTTP client (for embeddings API, GitHub MCP) ─────────────────────────────
+httpx>=0.28.1
+
+# ─── Testing ──────────────────────────────────────────────────────────────────
+pytest>=8.3.4
+pytest-asyncio>=0.24.0
+pytest-mock>=3.14.0
+respx>=0.21.1          # HTTPX mock for Jina / GitHub API calls
+
+# ─── Linting / type checking ──────────────────────────────────────────────────
+ruff>=0.8.4
+pyright>=1.1.390

@@ -1,0 +1,17 @@
+{
+  "name": "Reviewer",
+  "description": "Code Reviewer. Reviews CodeArtifact and returns ReviewResult. Part of the capped 3-round Engineer⇔Reviewer negotiation loop.",
+  "version": "1.0.0",
+  "url": "http://127.0.0.1:9005",
+  "framework": "crewai",
+  "llm": "llama-3.3-70b-versatile via Groq",
+  "port": 9005,
+  "skills": [
+    {
+      "id": "code_review",
+      "name": "Code Review",
+      "description": "Review code for correctness, security, maintainability, and test coverage"
+    }
+  ],
+  "capabilities": { "streaming": false, "pushNotifications": false, "stateTransitionHistory": false }
+}

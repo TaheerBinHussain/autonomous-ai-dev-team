@@ -1,0 +1,27 @@
+{
+  "name": "Engineer",
+  "description": "Software Engineer. Writes code (CodeArtifact) based on Requirements + TechPlan. Negotiates with Reviewer (max 3 rounds). May query Research directly.",
+  "version": "1.0.0",
+  "url": "http://127.0.0.1:9004",
+  "framework": "crewai",
+  "llm": "llama-3.3-70b-versatile via Groq",
+  "port": 9004,
+  "skills": [
+    {
+      "id": "code_implementation",
+      "name": "Code Implementation",
+      "description": "Write clean, working code matching requirements and tech plan"
+    },
+    {
+      "id": "code_revision",
+      "name": "Code Revision",
+      "description": "Revise code based on Reviewer feedback (action=revise)"
+    },
+    {
+      "id": "test_fix",
+      "name": "Test Fix",
+      "description": "Fix code to pass failing QA tests (action=fix_tests)"
+    }
+  ],
+  "capabilities": { "streaming": false, "pushNotifications": false, "stateTransitionHistory": false }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "CEO",
+  "description": "Chief Executive Officer. Receives the initial project request, delegates to CTO and PM, and compiles the final ProjectRunResult.",
+  "version": "1.0.0",
+  "url": "http://127.0.0.1:9001",
+  "framework": "openai_agents_sdk",
+  "llm": "llama-3.3-70b-versatile via Groq",
+  "port": 9001,
+  "skills": [
+    {
+      "id": "receive_request",
+      "name": "Receive Project Request",
+      "description": "Accept initial feature request and frame it for the team"
+    },
+    {
+      "id": "compile_result",
+      "name": "Compile Final Result",
+      "description": "Synthesize all agent outputs into a coherent ProjectRunResult"
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  }
+}

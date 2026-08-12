@@ -1,0 +1,17 @@
+{
+  "name": "ProductManager",
+  "description": "Product Manager. Translates feature requests into structured Requirements with user stories and acceptance criteria.",
+  "version": "1.0.0",
+  "url": "http://127.0.0.1:9003",
+  "framework": "openai_agents_sdk",
+  "llm": "llama-3.3-70b-versatile via Groq",
+  "port": 9003,
+  "skills": [
+    {
+      "id": "requirements_gathering",
+      "name": "Requirements Gathering",
+      "description": "Produce user stories, acceptance criteria, and out-of-scope clarifications"
+    }
+  ],
+  "capabilities": { "streaming": false, "pushNotifications": false, "stateTransitionHistory": false }
+}

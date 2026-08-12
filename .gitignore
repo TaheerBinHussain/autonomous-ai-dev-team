@@ -1,0 +1,60 @@
+# Secrets — NEVER commit these
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.wheel
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.virtualenv/
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.mypy_cache/
+.pyright/
+.ruff_cache/
+
+# Databases & vector stores
+*.db
+*.sqlite3
+chroma_db/
+chroma_data/
+memory-snapshots/  # local; real snapshots live in GitHub
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node (MCP dev tooling only)
+node_modules/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Docker
+*.tar
+
+# Workspace (runtime outputs)
+workspace/
+tmp/

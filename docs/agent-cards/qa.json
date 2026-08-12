@@ -1,0 +1,22 @@
+{
+  "name": "QA",
+  "description": "QA Engineer. Writes pytest test cases and runs them via subprocess (never eval/exec). Returns validated TestResult. Negotiates with Engineer on failures (max 3 rounds).",
+  "version": "1.0.0",
+  "url": "http://127.0.0.1:9007",
+  "framework": "pydantic_ai",
+  "llm": "llama-3.3-70b-versatile via Groq",
+  "port": 9007,
+  "skills": [
+    {
+      "id": "test_generation",
+      "name": "Test Generation",
+      "description": "Write pytest test cases covering correctness, edge cases, error handling"
+    },
+    {
+      "id": "test_execution",
+      "name": "Test Execution",
+      "description": "Run tests via subprocess in scoped temp dir (30s timeout)"
+    }
+  ],
+  "capabilities": { "streaming": false, "pushNotifications": false, "stateTransitionHistory": false }
+}

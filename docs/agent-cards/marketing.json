@@ -1,0 +1,17 @@
+{
+  "name": "Marketing",
+  "description": "Marketing Manager. Produces MarketingCopy: headline, tagline, feature bullets, CTA, target audience. Agno-based for lightweight fast execution.",
+  "version": "1.0.0",
+  "url": "http://127.0.0.1:9008",
+  "framework": "agno",
+  "llm": "llama-3.3-70b-versatile via Groq",
+  "port": 9008,
+  "skills": [
+    {
+      "id": "marketing_copy",
+      "name": "Marketing Copy",
+      "description": "Write compelling user-facing copy for software features"
+    }
+  ],
+  "capabilities": { "streaming": false, "pushNotifications": false, "stateTransitionHistory": false }
+}

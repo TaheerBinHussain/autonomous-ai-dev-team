@@ -1,0 +1,17 @@
+{
+  "name": "DevOps",
+  "description": "DevOps Engineer. Produces validated structured DeploymentPlan (Pydantic AI result_type) for Render.com free tier deployment.",
+  "version": "1.0.0",
+  "url": "http://127.0.0.1:9006",
+  "framework": "pydantic_ai",
+  "llm": "llama-3.3-70b-versatile via Groq",
+  "port": 9006,
+  "skills": [
+    {
+      "id": "deployment_planning",
+      "name": "Deployment Planning",
+      "description": "Produce structured deployment steps, env vars, health checks, and rollback plan"
+    }
+  ],
+  "capabilities": { "streaming": false, "pushNotifications": false, "stateTransitionHistory": false }
+}

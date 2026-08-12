@@ -1,0 +1,149 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: Lint & Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Ruff lint
+        run: ruff check app/ tests/ --output-format=github
+
+      - name: Ruff format check
+        run: ruff format --check app/ tests/
+
+      - name: Pyright type check
+        run: pyright app/
+        env:
+          # Pyright needs stubs — ignore missing stubs warnings in CI
+          PYRIGHT_PYTHON_FORCE_VERSION: latest
+
+  secret-scan:
+    name: Secret Scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history for gitleaks
+
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    needs: lint
+    env:
+      # All secrets are test values — CI never uses real API keys
+      GROQ_API_KEY: test-groq-key-for-ci
+      GEMINI_API_KEY: test-gemini-key-for-ci
+      GITHUB_PAT: test-github-pat-for-ci
+      EMBEDDING_API_KEY: test-jina-key-for-ci
+      GITHUB_REPO: test-user/test-repo
+      ENVIRONMENT: development
+      OPENAI_AGENTS_DISABLE_TRACING: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: pytest tests/unit/ -v --tb=short --asyncio-mode=auto
+
+  integration-tests:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    env:
+      GROQ_API_KEY: test-groq-key-for-ci
+      GEMINI_API_KEY: test-gemini-key-for-ci
+      GITHUB_PAT: test-github-pat-for-ci
+      EMBEDDING_API_KEY: test-jina-key-for-ci
+      GITHUB_REPO: test-user/test-repo
+      ENVIRONMENT: development
+      OPENAI_AGENTS_DISABLE_TRACING: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run integration tests
+        run: pytest tests/integration/ -v --tb=short --asyncio-mode=auto
+
+  e2e-tests:
+    name: End-to-End Tests
+    runs-on: ubuntu-latest
+    needs: integration-tests
+    env:
+      GROQ_API_KEY: test-groq-key-for-ci
+      GEMINI_API_KEY: test-gemini-key-for-ci
+      GITHUB_PAT: test-github-pat-for-ci
+      EMBEDDING_API_KEY: test-jina-key-for-ci
+      GITHUB_REPO: test-user/test-repo
+      ENVIRONMENT: development
+      OPENAI_AGENTS_DISABLE_TRACING: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run e2e tests
+        run: pytest tests/test_orchestrator_full_run.py -v --tb=short --asyncio-mode=auto
+
+  docker-build:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    needs: e2e-tests
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: false
+          tags: digitalSofts-ai-team:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
