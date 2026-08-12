@@ -12,8 +12,8 @@ Routes:
 """
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import AsyncIterator
 
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
@@ -99,6 +99,7 @@ async def health_agents() -> JSONResponse:
 
 # ── Static UI ─────────────────────────────────────────────────────────────────
 from fastapi.responses import FileResponse
+
 
 @app.get("/", tags=["UI"])
 async def root() -> FileResponse:

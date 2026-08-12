@@ -3,9 +3,12 @@ tests/unit/test_qa.py — Unit tests for QA agent.
 LLM is mocked. Subprocess is mocked to avoid running real code.
 """
 from __future__ import annotations
-import pytest
+
 from unittest.mock import AsyncMock, MagicMock, patch
-from app.models.agent_schemas import TestResult, TestCase
+
+import pytest
+
+from app.models.agent_schemas import TestCase, TestResult
 
 
 @pytest.mark.asyncio
@@ -30,6 +33,7 @@ async def test_qa_returns_test_result_passed(mock_env_vars):
         mock_store.add = AsyncMock()
         mock_vs.return_value = mock_store
         from fastapi.testclient import TestClient
+
         from app.agents.a2a_servers.qa_server import _app
         client = TestClient(_app)
         resp = client.post("/", json={"code":{"files":[{"path":"main.py","content":"x=1","language":"python"}],"summary":"Test","revision":1,"dependencies":[],"notes":"","run_id":"test-qa-1"},"run_id":"test-qa-1","round_num":1})
@@ -42,6 +46,7 @@ async def test_qa_returns_test_result_passed(mock_env_vars):
 async def test_qa_no_eval_exec(mock_env_vars):
     """QA agent never uses eval() or exec() — it uses subprocess."""
     import inspect
+
     import app.agents.a2a_servers.qa_server as qa_mod
     source = inspect.getsource(qa_mod)
     assert "eval(" not in source

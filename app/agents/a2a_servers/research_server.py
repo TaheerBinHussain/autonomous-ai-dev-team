@@ -26,7 +26,7 @@ from fastapi.responses import JSONResponse
 from app.agents.memory.vector_store import get_vector_store
 from app.agents.reflection import reflect_on_output
 from app.core.config import settings
-from app.core.logging import get_logger, bind_run_context
+from app.core.logging import bind_run_context, get_logger
 from app.core.utils import parse_json_safely
 from app.models.agent_schemas import ResearchAnswer
 

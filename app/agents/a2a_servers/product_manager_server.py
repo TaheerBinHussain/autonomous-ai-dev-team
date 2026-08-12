@@ -17,15 +17,14 @@ import uuid
 from typing import Any
 
 import uvicorn
+from agents import Agent, OpenAIChatCompletionsModel, Runner
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from openai import AsyncOpenAI
-from agents import Agent, OpenAIChatCompletionsModel, Runner
 
 from app.agents.memory.vector_store import get_vector_store
-from app.agents.reflection import reflect_on_output
 from app.core.config import settings
-from app.core.logging import get_logger, bind_run_context
+from app.core.logging import bind_run_context, get_logger
 from app.core.utils import parse_json_safely
 from app.models.agent_schemas import Requirements, UserStory
 
@@ -68,7 +67,7 @@ async def handle_task(request: Request) -> JSONResponse:
 
     vs = get_vector_store(project_id, run_id)
     context_docs = await vs.query(message or "product requirements", n_results=3)
-    context = "\n---\n".join(context_docs) if context_docs else "No prior context."
+    "\n---\n".join(context_docs) if context_docs else "No prior context."
     try:
         prompt = f"""You are a Product Manager. Produce requirements for this feature request.
 
@@ -94,7 +93,7 @@ Respond ONLY with valid JSON (no markdown, no explanation):
             if isinstance(item, str):
                 return item
             if isinstance(item, dict):
-                return str(item.get("description") or item.get("text") or (list(item.values())[0] if item else ""))
+                return str(item.get("description") or item.get("text") or (next(iter(item.values())) if item else ""))
             return str(item)
 
         req_dict = parse_json_safely(response_text)
@@ -141,7 +140,6 @@ Respond ONLY with valid JSON (no markdown, no explanation):
 
 @_app.get("/.well-known/agent.json")
 async def agent_card() -> JSONResponse:
-    import json
     from pathlib import Path
     card_path = Path("docs/agent-cards/product_manager.json")
     if card_path.exists():

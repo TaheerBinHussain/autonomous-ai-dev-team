@@ -7,7 +7,8 @@ Policy: exponential backoff on 429 / rate limits / 5xx / network errors.
 from __future__ import annotations
 
 import functools
-from typing import Any, Callable, TypeVar
+from collections.abc import Callable
+from typing import Any, TypeVar
 
 from tenacity import (
     AsyncRetrying,
@@ -37,10 +38,7 @@ def is_retryable_exception(exc: BaseException) -> bool:
         return True
 
     err_str = str(exc).lower()
-    if "rate limit" in err_str or "429" in err_str or "too many requests" in err_str or "tpd" in err_str:
-        return True
-
-    return False
+    return bool("rate limit" in err_str or "429" in err_str or "too many requests" in err_str or "tpd" in err_str)
 
 
 def with_retry(func: F) -> F:

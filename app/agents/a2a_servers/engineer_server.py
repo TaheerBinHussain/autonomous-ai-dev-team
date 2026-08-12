@@ -18,16 +18,17 @@ import json
 import uuid
 from typing import Any
 
-import uvicorn
 import crewai.llms.cache
-from crewai import Agent as CrewAgent, Crew, Task
+import uvicorn
+from crewai import Agent as CrewAgent
+from crewai import Crew, Task
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.agents.memory.vector_store import get_vector_store
 from app.agents.reflection import reflect_on_output
 from app.core.config import settings
-from app.core.logging import get_logger, bind_run_context
+from app.core.logging import bind_run_context, get_logger
 from app.core.retry import with_retry
 from app.core.utils import parse_json_safely
 from app.models.agent_schemas import CodeArtifact, CodeFile
@@ -65,7 +66,6 @@ async def _generate_code(
     revision: int = 1,
 ) -> CodeArtifact:
     """Use CrewAI to generate or revise code."""
-    research_context = ""  # Research lookup removed to reduce latency
 
     if action == "revise":
         task_description = f"""You are a Software Engineer. Revise the code based on reviewer feedback.

@@ -7,10 +7,9 @@ is typed here. This is the single source of truth for data shapes.
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Annotated, Any, Literal
+from typing import Literal
 
 from pydantic import BaseModel, Field
-
 
 # ─── Infrastructure / v5 models ───────────────────────────────────────────────
 

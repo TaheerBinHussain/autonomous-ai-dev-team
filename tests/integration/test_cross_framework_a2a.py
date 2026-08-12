@@ -11,8 +11,9 @@ Real local A2A servers are NOT started (we mock the HTTP layer).
 LLM is mocked. No real network calls.
 """
 from __future__ import annotations
-import uuid
-from unittest.mock import AsyncMock, MagicMock, patch
+
+from unittest.mock import AsyncMock, patch
+
 import pytest
 
 

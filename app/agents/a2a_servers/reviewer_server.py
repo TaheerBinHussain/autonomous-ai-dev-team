@@ -16,17 +16,17 @@ import json
 import uuid
 from typing import Any
 
-import uvicorn
 import crewai.llms.cache
-from crewai import Agent as CrewAgent, Crew, Task
+import uvicorn
+from crewai import Agent as CrewAgent
+from crewai import Crew, Task
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.agents.memory.vector_store import get_vector_store
 from app.agents.reflection import reflect_on_output
 from app.core.config import settings
-from app.core.logging import get_logger, bind_run_context
-from app.core.retry import with_retry
+from app.core.logging import bind_run_context, get_logger
 from app.core.utils import parse_json_safely
 from app.models.agent_schemas import ReviewIssue, ReviewResult
 
@@ -153,7 +153,6 @@ Approve ONLY if there are no critical or major issues.""",
 
 @_app.get("/.well-known/agent.json")
 async def agent_card() -> JSONResponse:
-    import json
     from pathlib import Path
     card_path = Path("docs/agent-cards/reviewer.json")
     if card_path.exists():

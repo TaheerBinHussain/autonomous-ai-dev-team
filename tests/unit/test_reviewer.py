@@ -3,8 +3,10 @@ tests/unit/test_reviewer.py — Unit tests for Reviewer agent.
 LLM is mocked.
 """
 from __future__ import annotations
-import pytest
+
 from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
 
 
 @pytest.mark.asyncio
@@ -21,6 +23,7 @@ async def test_reviewer_returns_review_approved(mock_env_vars):
         mock_store.add = AsyncMock()
         mock_vs.return_value = mock_store
         from fastapi.testclient import TestClient
+
         from app.agents.a2a_servers.reviewer_server import _app
         client = TestClient(_app)
         code = {"files":[{"path":"main.py","content":"print('hi')","language":"python"}],"summary":"Hello","revision":1,"dependencies":[],"notes":"","run_id":"test-rev-1"}
@@ -44,6 +47,7 @@ async def test_reviewer_returns_review_rejected(mock_env_vars):
         mock_store.add = AsyncMock()
         mock_vs.return_value = mock_store
         from fastapi.testclient import TestClient
+
         from app.agents.a2a_servers.reviewer_server import _app
         client = TestClient(_app)
         code = {"files":[{"path":"main.py","content":"x=1","language":"python"}],"summary":"Minimal","revision":1,"dependencies":[],"notes":"","run_id":"test-rev-2"}

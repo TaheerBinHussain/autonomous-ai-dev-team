@@ -74,7 +74,7 @@ async def supervise(
                 restart_times.popleft()
 
             restart_count = len(restart_times)
-            current_status = agent_status.get(name)
+            agent_status.get(name)
 
             logger.error(
                 "agent_crashed",

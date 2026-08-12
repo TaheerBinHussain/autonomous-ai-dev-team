@@ -3,9 +3,10 @@ tests/unit/test_ceo.py — Unit tests for CEO agent core logic.
 LLM is mocked — no real API calls.
 """
 from __future__ import annotations
-import pytest
+
 from unittest.mock import AsyncMock, MagicMock, patch
-from app.models.agent_schemas import ProjectRunResult
+
+import pytest
 
 
 @pytest.mark.asyncio
@@ -35,6 +36,7 @@ async def test_ceo_server_health(mock_env_vars):
 async def test_ceo_agent_card(mock_env_vars):
     """CEO agent card endpoint is reachable."""
     from fastapi.testclient import TestClient
+
     from app.agents.a2a_servers.ceo_server import _app
     client = TestClient(_app)
     resp = client.get("/.well-known/agent.json")

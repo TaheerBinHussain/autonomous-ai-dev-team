@@ -10,8 +10,7 @@ Tests:
 from __future__ import annotations
 
 import asyncio
-import time
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
@@ -21,7 +20,7 @@ from app.models.agent_schemas import AgentStatus
 @pytest.mark.asyncio
 async def test_agent_runs_normally():
     """Supervisor completes cleanly when factory exits normally."""
-    from app.core.supervisor import supervise, agent_status
+    from app.core.supervisor import agent_status, supervise
 
     call_count = 0
 
@@ -39,7 +38,7 @@ async def test_agent_runs_normally():
 @pytest.mark.asyncio
 async def test_agent_restarts_after_crash():
     """Supervisor restarts agent on exception, up to the cap."""
-    from app.core.supervisor import supervise, agent_status, _init_agent_status
+    from app.core.supervisor import agent_status, supervise
 
     crash_count = 0
     max_crashes = 2  # Let it crash twice then succeed
@@ -66,7 +65,7 @@ async def test_agent_restarts_after_crash():
 @pytest.mark.asyncio
 async def test_agent_marked_down_after_cap():
     """After max_restarts crashes in window, agent is marked 'down' and supervisor stops."""
-    from app.core.supervisor import supervise, agent_status
+    from app.core.supervisor import agent_status, supervise
 
     crash_count = 0
 

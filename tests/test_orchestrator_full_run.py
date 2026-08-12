@@ -9,13 +9,23 @@ Tests:
 - Trace: ProjectRunResult.trace contains hops tagged correctly
 """
 from __future__ import annotations
+
 import uuid
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import patch
+
 import pytest
 
 from app.models.agent_schemas import (
-    Requirements, TechPlan, CodeArtifact, CodeFile, ReviewResult,
-    TestResult, DeploymentPlan, DeploymentStep, MarketingCopy, ResearchAnswer,
+    CodeArtifact,
+    CodeFile,
+    DeploymentPlan,
+    DeploymentStep,
+    MarketingCopy,
+    Requirements,
+    ResearchAnswer,
+    ReviewResult,
+    TechPlan,
+    TestResult,
 )
 
 
@@ -52,8 +62,9 @@ async def test_full_pipeline_success(mock_env_vars, all_agents_up):
         return {}
 
     with patch("app.agents.orchestrator_graph.send_to_agent", side_effect=mock_send):
-        from app.agents.orchestrator_graph import pipeline, build_result_from_state
         import time
+
+        from app.agents.orchestrator_graph import build_result_from_state, pipeline
         start = time.time()
         final_state = await pipeline.ainvoke({
             "run_id": run_id,
@@ -107,8 +118,9 @@ async def test_pipeline_graceful_failure_on_down_agent(mock_env_vars):
     with patch("app.core.supervisor.agent_status", mock_statuses), \
          patch("app.core.supervisor.is_agent_up", side_effect=lambda name: mock_statuses.get(name, AgentStatus(name=name, status="down")).status == "up"), \
          patch("app.agents.orchestrator_graph.send_to_agent", side_effect=mock_send):
-        from app.agents.orchestrator_graph import pipeline, build_result_from_state
         import time
+
+        from app.agents.orchestrator_graph import build_result_from_state, pipeline
         start = time.time()
         final_state = await pipeline.ainvoke({
             "run_id": run_id,

@@ -31,7 +31,7 @@ from pydantic_ai.providers.openai import OpenAIProvider
 
 from app.agents.memory.vector_store import get_vector_store
 from app.core.config import settings
-from app.core.logging import get_logger, bind_run_context
+from app.core.logging import bind_run_context, get_logger
 from app.core.utils import parse_json_safely
 from app.models.agent_schemas import TestCase, TestResult
 
@@ -204,8 +204,8 @@ Return a TestResult JSON with:
             test_result = getattr(result, "output", None) or getattr(result, "data", None)
         except Exception as pyd_err:
             logger.warning("qa_pydantic_agent_fallback", error=str(pyd_err))
-            from openai import AsyncOpenAI
             from agents import Agent, OpenAIChatCompletionsModel, Runner
+            from openai import AsyncOpenAI
 
             _client = AsyncOpenAI(base_url="https://api.groq.com/openai/v1", api_key=settings.groq_api_key)
             _model = OpenAIChatCompletionsModel(model=settings.groq_model, openai_client=_client)
@@ -324,7 +324,6 @@ Return a TestResult JSON with:
 
 @_app.get("/.well-known/agent.json")
 async def agent_card() -> JSONResponse:
-    import json
     from pathlib import Path
     card_path = Path("docs/agent-cards/qa.json")
     if card_path.exists():

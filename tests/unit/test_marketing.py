@@ -3,8 +3,10 @@ tests/unit/test_marketing.py — Unit tests for Marketing agent.
 LLM is mocked.
 """
 from __future__ import annotations
-import pytest
+
 from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
 
 
 @pytest.mark.asyncio
@@ -21,6 +23,7 @@ async def test_marketing_returns_copy(mock_env_vars):
         mock_store.add = AsyncMock()
         mock_vs.return_value = mock_store
         from fastapi.testclient import TestClient
+
         from app.agents.a2a_servers.marketing_server import _app
         client = TestClient(_app)
         resp = client.post("/", json={"requirements":{"overview":"Todo app","user_stories":[]},"run_id":"test-mkt-1"})

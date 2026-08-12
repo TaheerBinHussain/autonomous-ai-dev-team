@@ -5,10 +5,10 @@ Verifies filesystem and GitHub MCP servers respond correctly to scoped calls.
 No real GitHub API calls (mocked). Real filesystem ops in a temp directory.
 """
 from __future__ import annotations
-import json
-import pytest
-from pathlib import Path
+
 from unittest.mock import patch
+
+import pytest
 
 
 @pytest.mark.asyncio
@@ -53,7 +53,6 @@ async def test_filesystem_list_directory(tmp_path, mock_env_vars):
 @pytest.mark.asyncio
 async def test_github_mcp_get_file_not_found(mock_env_vars):
     """GitHub MCP server handles 404 gracefully."""
-    import httpx
     import respx
     with respx.mock:
         respx.get(

@@ -24,10 +24,8 @@ from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.providers.openai import OpenAIProvider
 
 from app.agents.memory.vector_store import get_vector_store
-from app.agents.reflection import reflect_on_output
 from app.core.config import settings
-from app.core.logging import get_logger, bind_run_context
-from app.core.retry import with_retry
+from app.core.logging import bind_run_context, get_logger
 from app.core.utils import parse_json_safely
 from app.models.agent_schemas import DeploymentPlan, DeploymentStep
 
@@ -92,8 +90,8 @@ Produce a complete DeploymentPlan for Render.com free tier."""
             )
         except Exception as pyd_err:
             logger.warning("devops_pydantic_agent_fallback", error=str(pyd_err))
-            from openai import AsyncOpenAI
             from agents import Agent, OpenAIChatCompletionsModel, Runner
+            from openai import AsyncOpenAI
 
             _client = AsyncOpenAI(base_url="https://api.groq.com/openai/v1", api_key=settings.groq_api_key)
             _model = OpenAIChatCompletionsModel(model="llama-3.3-70b-versatile", openai_client=_client)

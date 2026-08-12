@@ -6,8 +6,11 @@ Verifies the Engineer⇔QA negotiation loop:
 - The 3-round cap is enforced
 """
 from __future__ import annotations
+
+from unittest.mock import patch
+
 import pytest
-from unittest.mock import AsyncMock, patch
+
 from app.models.agent_schemas import CodeArtifact, CodeFile
 
 

@@ -16,9 +16,7 @@ from __future__ import annotations
 
 import base64
 import json
-import os
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import httpx
@@ -77,7 +75,7 @@ async def _github_commit_file(
 
 
 async def snapshot_run_to_github(
-    chroma_client: "chromadb.Client",
+    chroma_client: chromadb.Client,
     run_id: str,
     collection_name: str,
 ) -> None:
@@ -128,7 +126,7 @@ async def snapshot_run_to_github(
         logger.error("snapshot_failed", run_id=run_id, error=str(e))
 
 
-async def restore_snapshots_on_startup(chroma_client: "chromadb.Client") -> None:
+async def restore_snapshots_on_startup(chroma_client: chromadb.Client) -> None:
     """Pull recent GitHub snapshots and reload them into local Chroma on cold start.
 
     Called once during app startup, before serving traffic.
@@ -168,7 +166,7 @@ async def restore_snapshots_on_startup(chroma_client: "chromadb.Client") -> None
 
 
 def _reload_snapshot_into_chroma(
-    chroma_client: "chromadb.Client", snapshot: dict[str, Any]
+    chroma_client: chromadb.Client, snapshot: dict[str, Any]
 ) -> None:
     """Load a single snapshot dict back into a Chroma collection."""
     collection_name = snapshot["collection_name"]

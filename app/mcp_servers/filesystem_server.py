@@ -10,13 +10,11 @@ Path traversal (e.g. ../../etc/passwd) is rejected with an error, not silently i
 """
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
 from mcp.types import (
-    CallToolResult,
     TextContent,
     Tool,
 )

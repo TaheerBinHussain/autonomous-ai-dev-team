@@ -18,14 +18,14 @@ import uuid
 from typing import Any
 
 import uvicorn
+from agents import Agent, OpenAIChatCompletionsModel, Runner
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from openai import AsyncOpenAI
-from agents import Agent, OpenAIChatCompletionsModel, Runner
 
 from app.agents.memory.vector_store import get_vector_store
 from app.core.config import settings
-from app.core.logging import get_logger, bind_run_context
+from app.core.logging import bind_run_context, get_logger
 from app.core.utils import parse_json_safely
 from app.models.agent_schemas import (
     ArchitectureDecision,
@@ -71,7 +71,7 @@ async def handle_task(request: Request) -> JSONResponse:
 
     vs = get_vector_store(project_id, run_id)
     context_docs = await vs.query(message or "technical architecture", n_results=3)
-    context = "\n---\n".join(context_docs) if context_docs else "No prior context."
+    "\n---\n".join(context_docs) if context_docs else "No prior context."
 
     try:
         prompt = f"""You are the CTO of DigitalSofts. Produce a detailed TechPlan for this feature request.
@@ -130,7 +130,6 @@ Respond ONLY with valid JSON matching this exact schema (no markdown, no explana
 
 @_app.get("/.well-known/agent.json")
 async def agent_card() -> JSONResponse:
-    import json
     from pathlib import Path
     card_path = Path("docs/agent-cards/cto.json")
     if card_path.exists():

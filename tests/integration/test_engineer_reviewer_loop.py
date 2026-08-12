@@ -10,11 +10,10 @@ Real local A2A servers are NOT started (integration mocks the A2A client).
 LLM is mocked.
 """
 from __future__ import annotations
+
+from unittest.mock import patch
+
 import pytest
-from unittest.mock import AsyncMock, MagicMock, patch
-from app.models.agent_schemas import (
-    CodeArtifact, CodeFile, ReviewResult, ReviewIssue, NegotiationRecord
-)
 
 
 @pytest.mark.asyncio

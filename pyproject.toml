@@ -1,0 +1,18 @@
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = [
+    "E501",    # Line too long
+    "E701",    # Multiple statements on one line
+    "E402",    # Module level import not at top of file
+    "E741",    # Ambiguous variable name
+    "BLE001",  # Do not catch blind exception
+    "S110",    # try-except-pass
+    "SIM117",  # Nested with statements in unit tests
+    "PLW1510", # subprocess.run without check
+    "ASYNC230",# Blocking open in async
+    "ASYNC221",# Blocking process in async
+]

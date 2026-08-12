@@ -14,7 +14,7 @@ import time
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
 
 from app.agents.memory.vector_store import chroma_client
@@ -105,7 +105,7 @@ async def run_project(body: ProjectRunRequest) -> JSONResponse:
         logger.error("run_failed", run_id=run_id, error=str(e), duration=duration)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Pipeline failed: {str(e)}",
+            detail=f"Pipeline failed: {e!s}",
         )
     finally:
         clear_run_context()
@@ -118,6 +118,7 @@ import io
 import subprocess
 import tempfile
 import zipfile
+
 import httpx
 from fastapi.responses import Response
 

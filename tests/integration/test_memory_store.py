@@ -83,8 +83,8 @@ async def test_vector_store_run_isolation(tmp_path, mock_env_vars):
     await store_b.add(texts=["Beta context: payment system"], ids=["b1"])
 
     # Querying store_a should not return store_b's content
-    results_a = await store_a.query("system")
-    results_b = await store_b.query("system")
+    await store_a.query("system")
+    await store_b.query("system")
 
     assert store_a.count() == 1
     assert store_b.count() == 1
@@ -99,6 +99,7 @@ async def test_cold_start_recovery_from_github_snapshot(tmp_path, mock_env_vars)
     GitHub API calls are mocked — no real network calls.
     """
     import base64
+
     import chromadb
     from chromadb.config import Settings as ChromaSettings
 
@@ -141,7 +142,6 @@ async def test_cold_start_recovery_from_github_snapshot(tmp_path, mock_env_vars)
         mock_settings.github_pat = "test-pat"
         mock_settings.chroma_persist_dir = None  # Force GitHub path
 
-        import httpx
         import respx
 
         # Mock the directory listing call

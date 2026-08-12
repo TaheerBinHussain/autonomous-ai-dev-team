@@ -21,7 +21,6 @@ Every node checks agent_status before routing to a target agent [v5 Rule 18].
 from __future__ import annotations
 
 import time
-import uuid
 from datetime import datetime, timezone
 from typing import Any, TypedDict
 
@@ -29,16 +28,14 @@ from langgraph.graph import END, StateGraph
 
 from app.agents.a2a_client import A2ADownError, A2AError, send_to_agent
 from app.agents.tracing import trace_store
+from app.core import supervisor
 from app.core.config import settings
 from app.core.logging import get_logger
-from app.core import supervisor
 from app.models.agent_schemas import (
-    AgentStatus,
     CodeArtifact,
     DeploymentPlan,
     MarketingCopy,
     NegotiationRecord,
-    ProjectRequest,
     ProjectRunResult,
     Requirements,
     ResearchAnswer,
@@ -214,7 +211,7 @@ async def node_parallel_cto_pm(state: PipelineState) -> PipelineState:
 async def node_engineer(state: PipelineState) -> PipelineState:
     """Engineer node: writes code and negotiates with Reviewer (max 3 rounds)."""
     run_id = state["run_id"]
-    MAX_ROUNDS = 1
+    MAX_ROUNDS = 3
 
     if err := await _check_agent_available("engineer", run_id):
         return {**state, "errors": [*state.get("errors", []), err]}
@@ -346,7 +343,7 @@ async def node_engineer(state: PipelineState) -> PipelineState:
 async def node_qa(state: PipelineState) -> PipelineState:
     """QA node: tests code and negotiates with Engineer on failures (max 3 rounds)."""
     run_id = state["run_id"]
-    MAX_ROUNDS = 1
+    MAX_ROUNDS = 3
 
     if not state.get("code"):
         return {**state, "errors": [*state.get("errors", []), "No code to test"]}
