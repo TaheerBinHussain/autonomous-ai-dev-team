@@ -145,36 +145,64 @@ IMPORTANT: Respond ONLY with valid JSON. No markdown fences, no explanation, no 
 
     code_dict = parse_json_safely(response_text)
     if isinstance(code_dict, dict) and "files" in code_dict:
-        return CodeArtifact(
-            run_id=run_id,
-            files=[CodeFile(**f) for f in code_dict.get("files", [])],
-            summary=code_dict.get("summary", ""),
-            dependencies=code_dict.get("dependencies", []),
-            notes=code_dict.get("notes", ""),
-            revision=revision,
-        )
+        parsed_files = []
+        for f in code_dict.get("files", []):
+            if isinstance(f, dict):
+                p = str(f.get("path") or f.get("name") or f.get("filename") or "index.html")
+                c = str(f.get("content") or "")
+                l = str(
+                    f.get("language")
+                    or f.get("lang")
+                    or (
+                        "html"
+                        if p.endswith(".html")
+                        else "css"
+                        if p.endswith(".css")
+                        else "javascript"
+                        if p.endswith(".js")
+                        else "python"
+                    )
+                )
+                parsed_files.append(CodeFile(path=p, content=c, language=l))
+        if parsed_files:
+            return CodeArtifact(
+                run_id=run_id,
+                files=parsed_files,
+                summary=str(code_dict.get("summary") or "Code implementation completed"),
+                dependencies=[str(d) for d in code_dict.get("dependencies", []) if d],
+                notes=str(code_dict.get("notes") or ""),
+                revision=revision,
+            )
+
     import re
 
     html_match = re.search(r"```html\s*(.*?)\s*```", response_text, re.DOTALL)
     py_match = re.search(r"```python\s*(.*?)\s*```", response_text, re.DOTALL)
     js_match = re.search(r"```javascript\s*(.*?)\s*```", response_text, re.DOTALL)
+    css_match = re.search(r"```css\s*(.*?)\s*```", response_text, re.DOTALL)
 
     files = []
     if html_match:
         files.append(CodeFile(path="index.html", content=html_match.group(1), language="html"))
-    if py_match:
-        files.append(CodeFile(path="main.py", content=py_match.group(1), language="python"))
+    if css_match:
+        files.append(CodeFile(path="styles.css", content=css_match.group(1), language="css"))
     if js_match:
         files.append(CodeFile(path="script.js", content=js_match.group(1), language="javascript"))
+    if py_match and not files:
+        files.append(CodeFile(path="main.py", content=py_match.group(1), language="python"))
 
     if not files:
-        files = [
-            CodeFile(
-                path="main.py",
-                content="# DigitalSofts App\n\ndef main():\n    print('Application running successfully')\n\nif __name__ == '__main__':\n    main()\n",
-                language="python",
-            )
-        ]
+        # Check if raw response text is HTML/CSS or plain code
+        if "<html" in response_text.lower() or "<!doctype" in response_text.lower() or "<div" in response_text.lower():
+            files = [CodeFile(path="index.html", content=response_text, language="html")]
+        else:
+            files = [
+                CodeFile(
+                    path="main.py",
+                    content=response_text if response_text.strip() else "# Application code",
+                    language="python",
+                )
+            ]
 
     return CodeArtifact(
         run_id=run_id,
