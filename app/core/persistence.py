@@ -27,7 +27,7 @@ from app.core.logging import get_logger
 from app.core.retry import with_retry_http
 
 if TYPE_CHECKING:
-    import chromadb
+    pass
 
 logger = get_logger(__name__)
 
@@ -76,7 +76,7 @@ async def _github_commit_file(
 
 
 async def snapshot_run_to_github(
-    chroma_client: chromadb.Client,
+    chroma_client: Any,
     run_id: str,
     collection_name: str,
 ) -> None:
@@ -127,7 +127,7 @@ async def snapshot_run_to_github(
         logger.error("snapshot_failed", run_id=run_id, error=str(e))
 
 
-async def restore_snapshots_on_startup(chroma_client: chromadb.Client) -> None:
+async def restore_snapshots_on_startup(chroma_client: Any) -> None:
     """Pull recent GitHub snapshots and reload them into local Chroma on cold start.
 
     Called once during app startup, before serving traffic.
@@ -166,7 +166,7 @@ async def restore_snapshots_on_startup(chroma_client: chromadb.Client) -> None:
         logger.error("restore_failed", error=str(e))
 
 
-def _reload_snapshot_into_chroma(chroma_client: chromadb.Client, snapshot: dict[str, Any]) -> None:
+def _reload_snapshot_into_chroma(chroma_client: Any, snapshot: dict[str, Any]) -> None:
     """Load a single snapshot dict back into a Chroma collection."""
     collection_name = snapshot["collection_name"]
     ids = snapshot.get("ids", [])

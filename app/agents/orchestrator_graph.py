@@ -48,10 +48,21 @@ from app.models.agent_schemas import (
 
 logger = get_logger(__name__)
 
+
+def _to_dict(obj: Any) -> dict[str, Any]:
+    if obj is None:
+        return {}
+    if hasattr(obj, "model_dump"):
+        return obj.model_dump()
+    if isinstance(obj, dict):
+        return obj
+    return {}
+
+
 # ── State ─────────────────────────────────────────────────────────────────────
 
 
-class PipelineState(TypedDict, total=False):
+class PipelineState(TypedDict):
     """LangGraph state passed between nodes."""
 
     run_id: str
@@ -234,8 +245,8 @@ async def node_engineer(state: PipelineState) -> PipelineState:
             target_port=settings.engineer_port,
             payload={
                 "original_request": state.get("original_request", ""),
-                "requirements": state.get("requirements", {}).model_dump() if state.get("requirements") else {},
-                "tech_plan": state.get("tech_plan", {}).model_dump() if state.get("tech_plan") else {},
+                "requirements": _to_dict(state.get("requirements")),
+                "tech_plan": _to_dict(state.get("tech_plan")),
                 "run_id": run_id,
                 "project_id": state.get("project_id"),
             },
@@ -378,8 +389,8 @@ async def node_qa(state: PipelineState) -> PipelineState:
                 target_agent="qa",
                 target_port=settings.qa_port,
                 payload={
-                    "code": code.model_dump() if code else {},
-                    "requirements": state.get("requirements", {}).model_dump() if state.get("requirements") else {},
+                    "code": _to_dict(code),
+                    "requirements": _to_dict(state.get("requirements")),
                     "run_id": run_id,
                     "round_num": round_num,
                 },
@@ -467,9 +478,9 @@ async def node_devops(state: PipelineState) -> PipelineState:
             target_agent="devops",
             target_port=settings.devops_port,
             payload={
-                "code": state.get("code", {}).model_dump() if state.get("code") else {},
-                "tech_plan": state.get("tech_plan", {}).model_dump() if state.get("tech_plan") else {},
-                "test_result": state.get("test_result", {}).model_dump() if state.get("test_result") else {},
+                "code": _to_dict(state.get("code")),
+                "tech_plan": _to_dict(state.get("tech_plan")),
+                "test_result": _to_dict(state.get("test_result")),
                 "run_id": run_id,
             },
             run_id=run_id,
@@ -503,7 +514,7 @@ async def node_parallel_marketing_research(state: PipelineState) -> PipelineStat
             target_agent="marketing",
             target_port=settings.marketing_port,
             payload={
-                "requirements": state.get("requirements", {}).model_dump() if state.get("requirements") else {},
+                "requirements": _to_dict(state.get("requirements")),
                 "run_id": run_id,
                 "project_id": state.get("project_id"),
             },
@@ -529,7 +540,7 @@ async def node_parallel_marketing_research(state: PipelineState) -> PipelineStat
             target_port=settings.research_port,
             payload={
                 "question": f"Provide relevant technical context for: {state.get('original_request', '')}",
-                "tech_plan": state.get("tech_plan", {}).model_dump() if state.get("tech_plan") else {},
+                "tech_plan": _to_dict(state.get("tech_plan")),
                 "run_id": run_id,
             },
             run_id=run_id,

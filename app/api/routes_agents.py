@@ -243,7 +243,7 @@ async def execute_code(body: CodeExecutionRequest) -> JSONResponse:
 
         try:
             res = subprocess.run(
-                ["python", entry_point],
+                ["python", str(entry_point or "main.py")],
                 cwd=tmpdir,
                 capture_output=True,
                 text=True,

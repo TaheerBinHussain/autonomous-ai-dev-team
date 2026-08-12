@@ -27,7 +27,7 @@ logger = get_logger(__name__)
 # ── Chroma client (singleton) ──────────────────────────────────────────────────
 
 
-def _make_chroma_client() -> chromadb.Client:
+def _make_chroma_client() -> Any:
     """Create the Chroma client.
 
     Uses a persistent directory if CHROMA_PERSIST_DIR is set (paid disk).
@@ -45,7 +45,7 @@ def _make_chroma_client() -> chromadb.Client:
 
 
 # Module-level singleton — created once on import
-chroma_client: chromadb.Client = _make_chroma_client()
+chroma_client: Any = _make_chroma_client()
 
 
 # ── VectorStore class ─────────────────────────────────────────────────────────

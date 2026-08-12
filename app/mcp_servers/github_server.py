@@ -165,9 +165,11 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
                 if e.response.status_code == 404:
                     return [TextContent(type="text", text="Directory not found")]
                 raise
-            if not isinstance(items, list):
-                return [TextContent(type="text", text="Not a directory")]
-            lines = [f"{item['type'].upper():5s}  {item['name']}" for item in items]
+            lines = [
+                f"{str(item.get('type', '')).upper():5s}  {item.get('name', '')}"
+                for item in items
+                if isinstance(item, dict)
+            ]
             return [TextContent(type="text", text="\n".join(lines) or "(empty)")]
 
         else:

@@ -88,12 +88,12 @@ Produce MarketingCopy as valid JSON:
 }}"""
 
         response = marketing_agent.run(prompt)
-        response_text = response.content if hasattr(response, "content") else str(response)
+        response_text = str(response.content if hasattr(response, "content") else response)
 
         response_text = await reflect_on_output(
             agent_name="Marketing",
             role_description="Marketing manager crafting compelling product copy",
-            draft_output=response_text,
+            draft_output=str(response_text or ""),
             task_description=f"Create marketing copy for: {overview[:200]}",
             run_id=run_id,
         )

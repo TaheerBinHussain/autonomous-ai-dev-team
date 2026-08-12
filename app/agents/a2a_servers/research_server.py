@@ -85,12 +85,12 @@ Respond with valid JSON:
 }}"""
 
         response = research_agent.run(prompt)
-        response_text = response.content if hasattr(response, "content") else str(response)
+        response_text = str(response.content if hasattr(response, "content") else response)
 
         response_text = await reflect_on_output(
             agent_name="Research",
             role_description="Technical researcher providing accurate answers to engineering questions",
-            draft_output=response_text,
+            draft_output=str(response_text or ""),
             task_description=question[:300],
             run_id=run_id,
         )

@@ -79,16 +79,19 @@ Produce a complete DeploymentPlan for Render.com free tier."""
 
         try:
             result = await devops_agent.run(prompt)
-            plan = getattr(result, "output", None) or getattr(result, "data", None)
-            plan = DeploymentPlan(
-                run_id=run_id,
-                platform=plan.platform,
-                environment_variables=plan.environment_variables,
-                steps=plan.steps,
-                health_check_url=plan.health_check_url,
-                rollback_steps=plan.rollback_steps,
-                notes=plan.notes,
-            )
+            raw_plan = getattr(result, "output", None) or getattr(result, "data", None)
+            if raw_plan is not None:
+                plan = DeploymentPlan(
+                    run_id=run_id,
+                    platform=getattr(raw_plan, "platform", "Render.com free tier"),
+                    environment_variables=getattr(raw_plan, "environment_variables", {}),
+                    steps=getattr(raw_plan, "steps", []),
+                    health_check_url=getattr(raw_plan, "health_check_url", None),
+                    rollback_steps=getattr(raw_plan, "rollback_steps", []),
+                    notes=getattr(raw_plan, "notes", ""),
+                )
+            else:
+                raise ValueError("No plan output from agent")
         except Exception as pyd_err:
             logger.warning("devops_pydantic_agent_fallback", error=str(pyd_err))
             from agents import Agent, OpenAIChatCompletionsModel, Runner
