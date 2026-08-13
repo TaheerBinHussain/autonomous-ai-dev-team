@@ -807,7 +807,30 @@ Example: Build a REST API for a todo app with user authentication, CRUD endpoint
   function renderMarketing(copy) {
     const el = document.getElementById('marketing-content');
     if (!copy) { el.innerHTML = '<div class="text-muted">Not available</div>'; return; }
-    el.innerHTML = `<h3 style="margin-bottom:.5rem">${esc(copy.headline || '')}</h3><p style="color:var(--text-muted);font-style:italic">${esc(copy.tagline || '')}</p>`;
+    
+    const bullets = (copy.feature_bullets || []).map(b => `<li style="margin-bottom:.3rem">✨ ${esc(b)}</li>`).join('');
+    
+    el.innerHTML = `
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-md);padding:1.25rem">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:.75rem">
+          <div>
+            <h3 style="font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:.25rem">${esc(copy.headline || 'Product Launch')}</h3>
+            <p style="color:var(--text-muted);font-style:italic;font-size:.9rem">${esc(copy.tagline || '')}</p>
+          </div>
+          ${copy.target_audience ? `<span style="background:rgba(99,102,241,0.15);color:var(--accent);padding:.25rem .6rem;border-radius:999px;font-size:.75rem;font-weight:600">🎯 ${esc(copy.target_audience)}</span>` : ''}
+        </div>
+        ${bullets ? `
+          <div class="section-label" style="margin-top:.75rem;margin-bottom:.4rem">Key Features</div>
+          <ul style="list-style:none;padding:0;margin:0 0 1rem 0;font-size:.875rem;color:var(--text)">${bullets}</ul>
+        ` : ''}
+        ${copy.cta ? `
+          <div style="margin-top:1rem;padding-top:.75rem;border-top:1px dashed var(--border)">
+            <span style="font-size:.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700">Call To Action</span>
+            <div style="margin-top:.3rem"><span class="badge badge-accent" style="font-size:.85rem;padding:.4rem .8rem">🚀 ${esc(copy.cta)}</span></div>
+          </div>
+        ` : ''}
+      </div>
+    `;
   }
 
   function renderResearch(res) {
